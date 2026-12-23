@@ -537,6 +537,8 @@ const go=()=>{if(!Object.keys(FL).length)return;scan(document.body);let q=new Se
 return G})();
 </script>
 <!-- /RXGFX_1222A -->
+<style>/*HC2*/#m1 .wrap,#m2 .wrap,#m3 .wrap{max-width:1760px}#c1,#c2,#c3{height:clamp(340px,64vh,840px)!important}.cvg2{border:3px solid #cbd5e1;border-radius:14px;overflow:hidden;margin:8px 0;background:#fff}.cvg2 canvas{display:block;width:100%;height:clamp(150px,21vh,260px)}main .pres .btn{min-height:58px;line-height:1.2}main .sl{flex-wrap:nowrap}main .sl label{min-width:0;flex:0 0 auto}main .sl input{flex:1 1 60px;min-width:0;width:auto}main .sl output{min-width:0;flex:0 0 auto}#tg1,#tg2{display:none}#m2 #c2g{height:clamp(190px,25vh,320px)}#m2 #c2d{height:clamp(150px,18vh,230px)}#sc2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#c3{height:clamp(230px,31vh,430px)!important}
+@media (max-width:980px){.mode .two7{grid-template-columns:minmax(0,1fr)}#c1,#c2,#c3{height:auto!important;aspect-ratio:800/620}}body.ph #c1,body.ph #c2,body.ph #c3{height:auto!important;aspect-ratio:800/620}@media (max-width:980px){#c3{height:auto!important;aspect-ratio:800/330!important}}body.ph #c3{height:auto!important;aspect-ratio:800/330!important}</style>
 </head><body>
 <header>
   <h1>🧊 상태 변화와 열 방출: 냉각 곡선</h1>
@@ -561,10 +563,11 @@ return G})();
   <div class="say" id="s1">[냉각 시작]을 눌러 온도가 어떻게 변하는지 그래프로 확인하세요.</div></div>
  <div class="card"><div class="ct">🎛 조작 패널</div>
   <div class="sl"><label>❄ 냉각 세기</label><input type="range" class="rg" id="r1" min="1" max="10" value="5"><output id="r1o"></output></div>
-  <div class="pres"><button class="btn big" id="go1">❄ 냉각 시작</button><button class="btn" id="rs1">↺ 수증기부터 다시</button><button class="btn tsb">⏩ 빠르게 ×1</button></div>
+  <div class="pres"><button class="btn big" id="go1">❄ 냉각 시작</button><button class="btn" id="rs1">↺ 수증기부터 다시</button><button class="btn tsb">⏩ 빠르게 ×1</button><button class="btn" id="rr1">📏 실제 열량 비율로</button></div>
+  <div class="cvg2"><canvas id="c1g"></canvas></div>
   <div class="st"><div class="sv"><b>🌡 온도</b><span id="tp1">120 ℃</span></div><div class="sv"><b>⏱ 시간</b><span id="tm1">0.0 초</span></div></div>
   <div class="sv" style="margin-top:8px"><b>🔎 미션</b><span id="ms1x">냉각이 끝나면 그래프의 평평한 곳(100℃, 0℃)을 터치하세요</span></div>
-  <div class="hint">💡 평평한 구간은 열을 계속 방출해도 온도가 내려가지 않는 구간이에요.</div>
+  <div class="hint">💡 평평한 구간은 열을 계속 방출해도 온도가 내려가지 않는 구간이에요. 막대는 화면 속 입자들의 빠르기, 검은 선은 그 온도에서 예상되는 분포예요. 뚜껑은 기체가 늘면 올라가요.</div>
  </div></div>
 
 </div></section>
@@ -574,14 +577,15 @@ return G})();
   <div class="cvw"><canvas id="c2"></canvas><div class="tg" id="tg2">주변 온도 20℃</div></div>
   <div class="say" id="s2">상황 카드를 눌러 보세요.</div></div>
  <div class="card"><div class="ct">🎛 상황 고르기</div>
-  <div class="pres" id="sc2" style="flex-direction:column;align-items:stretch"></div>
-  <div class="hint">💡 열을 방출하는 상태 변화: 응고, 액화, 승화(기체→고체)</div>
+  <div class="pres" id="sc2" style="flex-direction:column;align-items:stretch"></div><div class="g2x"><div class="cvg2"><canvas id="c2g"></canvas></div><div class="cvg2"><canvas id="c2d"></canvas></div></div>
+  <div class="hint">💡 열을 방출하는 상태 변화: 응고, 액화, 승화(기체→고체)<br>입자 빠르기의 차이는 알아보기 쉽게 크게 나타냈어요.</div>
  </div></div>
 
 </div></section>
 <section class="mode" id="m3"><div class="wrap">
 <div class="card"><div class="ct">🗂 카드를 눌러 고르고, 열 흡수 / 열 방출 상자를 눌러 분류하세요</div>
- <div class="items" id="it3"></div>
+ <div class="cvw"><canvas id="c3"></canvas></div>
+ <div class="items" id="it3" style="margin-top:10px"></div>
  <div class="bins" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px"><div class="bin" data-b="0"><h3>🔥 열 흡수(주변이 차가워짐)</h3><div id="bn0"></div></div><div class="bin" data-b="1"><h3>♨ 열 방출(주변이 따뜻해짐)</h3><div id="bn1"></div></div></div>
  <div class="say" id="s3">카드를 먼저 누르세요.</div></div>
 
@@ -675,42 +679,155 @@ function MCSeq(qId,oId,pId,sayId,list,done,onShow){const st={n:0};function show(
  st.reset=()=>{st.n=0;$('#'+pId).textContent='0 / '+list.length;show()};st.done=()=>st.n>=list.length;st.solve=()=>{let g=0;while(st.n<list.length&&g++<500){const q=list[st.n];const b=[...$('#'+oId).children].find(x=>x.textContent===q[1][q[2]]);if(!b)break;b.click()}};return st}
 function sorterHTML(id,title,bins){return `<div class="card" id="${id}"><div class="ct">${title}</div><div class="items"></div><div class="bins" style="grid-template-columns:repeat(${bins.length},minmax(0,1fr));margin-top:10px">${bins.map((b,i)=>`<div class="bin" data-b="${i}"><h3>${b}</h3><div class="bc"></div></div>`).join('')}</div>`}
 
-const E1=42,E2=202,E3=622,E4=1322,EEND=1392;
-function heat(E){if(E<E1)return{T:-20+E/E1*20,ph:0,f:0};if(E<E2)return{T:0,ph:0,f:(E-E1)/(E2-E1),mix:'융해 중 (고체+액체)'};if(E<E3)return{T:(E-E2)/(E3-E2)*100,ph:1,f:0};if(E<E4)return{T:100,ph:1,f:(E-E3)/(E4-E3),mix:'끓는 중 (액체+기체)'};return{T:100+(E-E4)/(EEND-E4)*20,ph:2,f:0}}
-// ---- tab1
-const cv1=$('#c1'),b1=Box(30,100,300,400,{hl:90,cols:5});let E=EEND,run1=false,tm1=0,pts=[],done1=false,foundM=false,foundB=false;
-const GX=[370,780],GY=[70,380],gyT=T=>GY[1]-(T+20)/150*(GY[1]-GY[0]);
-function step1(dt){if(run1){const pw=+$('#r1').value;E=Math.max(0,E-pw*22*dt);tm1+=dt;const h=heat(E);if(!pts.length||tm1-pts[pts.length-1][0]>.1)pts.push([tm1,h.T]);if(E<=0){run1=false;done1=true;$('#go1').textContent='❄ 냉각 시작';$('#go1').disabled=true;sOK();$('#s1').className='say ok';$('#s1').textContent='✅ 냉각 끝! 이제 그래프에서 온도가 변하지 않는 평평한 곳을 터치해 보세요.';hud()}}
- const h=heat(E);const st=h.ph===0&&h.f>=.5?1:h.ph===1&&h.f>=.5?2:h.ph;if(b1.st!==st)b1.set(st);b1.ps.forEach((p,i)=>{if(h.mix){const k=i/b1.ps.length<h.f?(h.ph===0?1:2):h.ph;p.c=COL[k]}});b1.k=.6+(h.T+20)/150*1.6;b1.step(dt);
- $('#tp1').textContent=Math.round(h.T)+' ℃';$('#tm1').textContent=tm1.toFixed(1)+' 초';$('#tg1').textContent=(h.mix||NM[h.ph])+' '+Math.round(h.T)+'℃'}
-function draw1(){const{g}=view(cv1,LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);b1.draw(g);const h=heat(E);g.font='44px serif';g.textAlign='center';if(run1)g.fillText('❄',165,432);
- g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(GX[0],GY[0]-10);g.lineTo(GX[0],GY[1]);g.lineTo(GX[1],GY[1]);g.stroke();g.font='900 20px sans-serif';g.fillStyle='#0f172a';g.textAlign='right';[130,100,50,0,-20].forEach(T=>g.fillText(T,GX[0]-8,gyT(T)+6));g.textAlign='center';g.fillText('시간 →',575,415);g.save();g.translate(330,225);g.rotate(-Math.PI/2);g.fillText('온도(℃)',0,0);g.restore();
- g.setLineDash([6,6]);g.strokeStyle='#cbd5e1';g.lineWidth=2;[0,100].forEach(T=>{g.beginPath();g.moveTo(GX[0],gyT(T));g.lineTo(GX[1],gyT(T));g.stroke()});g.setLineDash([]);
- const tmax=Math.max(40,tm1*1.08),X=t=>GX[0]+t/tmax*(GX[1]-GX[0]);g.strokeStyle='#ef4444';g.lineWidth=7;g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),gyT(q[1])):g.moveTo(X(q[0]),gyT(q[1])));g.stroke();
- if(pts.length){const q=pts[pts.length-1];g.fillStyle='#ef4444';g.beginPath();g.arc(X(q[0]),gyT(q[1]),9,0,6.3);g.fill()}
- if(foundM){g.fillStyle='#16a34a';g.font='900 22px sans-serif';g.textAlign='left';g.fillText('◀ 응고 구간(어는점 0℃)',GX[0]+10,gyT(0)-10)}if(foundB){g.fillStyle='#16a34a';g.textAlign='left';g.fillText('◀ 액화 구간(100℃)',GX[0]+10,gyT(100)-10)}
- if(done1&&!(foundM&&foundB)){g.fillStyle='#2563eb';g.font='900 22px sans-serif';g.textAlign='right';g.fillText('👆 평평한 곳을 터치!',GX[1],GY[0]+10)}g.restore()}
-cv1.addEventListener('pointerdown',e=>{if(!done1)return;const[x,y]=toL(cv1,e,LW,LH);if(x<GX[0]||x>GX[1])return;const T=(GY[1]-y)/(GY[1]-GY[0])*150-20;
- if(Math.abs(T-0)<10&&!foundM){foundM=true;sOK();$('#s1').className='say ok';$('#s1').textContent='✅ 0℃의 평평한 구간: 응고! 열을 방출하지만 온도는 일정 → 이때의 온도가 어는점이에요.'}
- else if(Math.abs(T-100)<10&&!foundB){foundB=true;sOK();$('#s1').className='say ok';$('#s1').textContent='✅ 100℃의 평평한 구간: 액화! 열을 방출하지만 온도는 일정해요.'}else sNO();
- $('#ms1x').textContent=(foundM?'✔ 어는점 ':'☐ 어는점 ')+(foundB?'✔ 액화 구간':'☐ 액화 구간');hud();if(foundM&&foundB&&!LAB._c1){LAB._c1=1;say('어는점·액화 구간 찾기 성공 🎉',3200);confetti(['❄','📉'])}});
-// ---- tab2
-const cv2=$('#c2');const SC=[['☁ 이슬·서리가 맺힐 때','액화','수증기가 물이 되며 열을 방출해 주변이 따뜻해져요.'],['❄ 눈이 내릴 때','승화','수증기가 얼음 결정이 되며 열을 방출해 눈 오는 날이 포근해요.'],['🍊 과수원에 물 뿌리기','응고','물이 얼며 열을 방출해 냉해를 막아 줘요.'],['♨ 수증기 화상','액화','100℃ 수증기가 피부에서 물이 되며 많은 열을 방출해 더 위험해요.'],['🧤 손난로(액체 굳는 찜질팩)','응고','액체가 굳으며 열을 방출해 따뜻해져요.']];
-let sc2=-1,Ts=20,seen2=[0,0,0,0,0];
-function rsc(){$('#sc2').innerHTML='';SC.forEach((s,i)=>{const b=document.createElement('button');b.className='btn'+(i===sc2?' on2':'');b.textContent=s[0]+(seen2[i]?' ✔':'');b.onclick=()=>{sc2=i;seen2[i]=1;Ts=20;rsc();sTap();$('#s2').className='say ok';$('#s2').innerHTML=s[1]+'할 때 열을 <b>방출</b>해요. '+s[2];$('#t2').textContent=s[0]+' → 왜 따뜻할까?';hud();if(seen2.every(x=>x)&&!LAB._c2){LAB._c2=1;sOK();say('열 방출 5가지 확인 🎉',3000);confetti(['🥶','♨'])}};$('#sc2').appendChild(b)})}
-function step2(dt){if(sc2>=0&&Ts<28)Ts+=2.2*dt;if(sc2>=0)$('#tg2').textContent='주변 온도 '+Ts.toFixed(0)+'℃'}
-function draw2(){const{g}=view(cv2,LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);const k=(Ts-18)/12;g.fillStyle='#e2e8f0';rr(g,640,60,40,320,20);g.fill();g.fillStyle=k>.5?'#ef4444':'#60a5fa';rr(g,640,380-320*Math.max(.1,Math.min(1,k)),40,320*Math.max(.1,Math.min(1,k)),20);g.fill();g.font='900 26px sans-serif';g.fillStyle='#0f172a';g.textAlign='center';g.fillText(Ts.toFixed(0)+'℃',660,44);
- if(sc2>=0){g.font='120px serif';g.fillText(SC[sc2][0].split(' ')[0],300,230);g.font='60px serif';const ph=performance.now()/500;for(let i=0;i<4;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(ph+i));g.fillText('♨',460+(i%2)*60,130+i*50)}g.globalAlpha=1;g.font='900 28px sans-serif';g.fillStyle='#2563eb';g.fillText('➡ 열 방출 ➡',470,60)}else{g.font='900 30px sans-serif';g.fillStyle='#64748b';g.fillText('👉 오른쪽에서 상황을 고르세요',360,230)}g.restore()}
+const HOT=false;
+const LH2=620,FF='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+function txt(g,t,x,y,s,c,a,mw,hl){g.font='900 '+s+'px '+FF;const w=g.measureText(t).width;if(mw&&w>mw){s*=mw/w;g.font='900 '+s+'px '+FF}g.textAlign=a||'center';if(hl){g.lineJoin='round';g.lineWidth=s*.24;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+function heatC(T){const S=[[0,37,99,235],[25,56,152,236],[50,168,85,247],[70,240,80,90],[95,220,30,30]];T=clamp(T,0,95);let i=1;while(S[i][0]<T)i++;const a=S[i-1],b=S[i],u=(T-a[0])/(b[0]-a[0]);return[1,2,3].map(k=>Math.round(lerp(a[k],b[k],u)))}
+const rgb=(T,a)=>`rgba(${heatC(T).join()},${a==null?1:a})`,lgr=(g,x0,y0,x1,y1,S)=>{const q=g.createLinearGradient(x0,y0,x1,y1);S.forEach(s=>q.addColorStop(s[0],s[1]));return q};
+function pnl(g,x,y,w,h){g.fillStyle='rgba(255,255,255,.97)';rr(g,x,y,w,h,14);g.fill();g.strokeStyle='#cbd5e1';g.lineWidth=2;g.stroke()}
+function hbar(g,x,y,w,h,f,c){g.fillStyle='#e2e8f0';rr(g,x,y,w,h,h/2);g.fill();if(f>.004){g.fillStyle=c;rr(g,x,y,Math.max(h*.9,w*Math.min(1,f)),h,h/2);g.fill()}}
+function graph(id,SS,o){const W=640,H=330,{g,sc}=view($(id),W,H),z=sc<.62?1.35:1,NN=o.n||5,y00=o.y0||0,ym=o.ym;g._raw=1;g.fillStyle='#fff';g.fillRect(-600,-600,2600,2400);const x0=68,y0=286,w=552,h=232,tm=o.tm,xm=o.xm||0,X=t=>x0+(clamp(t,xm,tm)-xm)/(tm-xm)*w,Y=T=>y0-clamp((T-y00)/(ym-y00),0,1)*h;
+ for(let i=0;i<=NN;i++){const T=y00+(ym-y00)*i/NN;g.strokeStyle='#e2e8f0';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,Y(T));g.lineTo(x0+w,Y(T));g.stroke();if(z===1||i%2===0)txt(g,o.f?o.f(T):Math.round(T),x0-8,Y(T)+8,22*z,'#334155','right')}
+ g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0-h-6);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();txt(g,o.yl||'온도(℃)',6,28,22*z,'#334155','left');if(o.nt)txt(g,o.nt,x0+w/2,y0+34,22*z,'#64748b');if(o.xa)txt(g,o.xa,x0,y0+34,22*z,'#334155','left');txt(g,o.xl||'시간 →',x0+w,y0+34,22*z,'#334155','right');
+ (o.lg||[]).forEach((l,i)=>txt(g,l[0],x0+w-(o.lg.length-1-i)*(o.lw||110)*z,28,22*z,l[1],'right'));
+ SS.forEach(s=>{if(!s.p.length)return;const L=s.p[s.p.length-1];g.globalAlpha=s.a||1;g.strokeStyle=s.c;g.lineWidth=s.w||6;g.lineJoin='round';g.setLineDash(s.d||[]);g.beginPath();s.p.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);g.fillStyle=s.c;g.beginPath();g.arc(X(L[0]),Y(L[1]),8,0,6.3);g.fill();g.globalAlpha=1});g._raw=0;g.restore()}
+function flameC(g,x,y,h){const t=performance.now()/1000;[[1,'rgba(59,130,246,.75)','rgba(96,165,250,.1)'],[.72,'rgba(125,211,252,.9)','rgba(186,230,253,.25)'],[.4,'rgba(255,255,255,.95)','rgba(224,242,254,.8)']].forEach(([k,a,b],i)=>{const H=h*k*(1+.06*Math.sin(t*9+i+x)),w=h*.3*k,s=Math.sin(t*7+i*1.3+x)*2;g.fillStyle=lgr(g,0,y,0,y-H,[[0,b],[.35,a],[1,b]]);g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-w*1.4,y-H*.15,x-w,y-H*.6,x+s,y-H);g.bezierCurveTo(x+w,y-H*.6,x+w*1.4,y-H*.15,x,y);g.fill()})}
+function wav(g,x0,y0,x1,y1,ph,c,w,A,nl){const L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0);if(L<6)return;g.save();g.translate(x0,y0);g.rotate(a);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let s=0;s<=L-8;s+=2.5){const y=Math.sin(s/nl*6.283-ph)*A*Math.min(1,s/14,(L-8-s)/10+.1);s?g.lineTo(s,y):g.moveTo(s,y)}g.stroke();g.fillStyle=c;g.beginPath();g.moveTo(L,0);g.lineTo(L-12,-7);g.lineTo(L-12,7);g.closePath();g.fill();g.restore()}
+
+let _sp=null;const gau=()=>{if(_sp!==null){const v=_sp;_sp=null;return v}let u,v,s;do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v}while(s>=1||s===0);s=Math.sqrt(-2*Math.log(s)/s);_sp=v*s;return u*s};
+const lim=(a,b)=>a*b<=0?0:2*a*b/(a+b),_ball={};
+function ballK(k,c){return _ball[k]||(_ball[k]=(()=>{const n=document.createElement('canvas');n.width=n.height=72;const g=n.getContext('2d');g._raw=1;const q=g.createRadialGradient(25,22,3,36,36,35),m=(t,u)=>`rgb(${c.map(v=>Math.round(v+(t-v)*u)).join()})`;q.addColorStop(0,m(255,.82));q.addColorStop(.35,m(255,.2));q.addColorStop(.75,m(0,.05));q.addColorStop(1,m(0,.45));g.fillStyle=q;g.beginPath();g.arc(36,36,35,0,6.2832);g.fill();return n})())}
+// 제자리에서 떨리는 입자 (v = 진동 크기의 제곱)
+function vibr(P,v,dt){const n=Math.max(1,Math.ceil(dt/.0085)),h=dt/n,s=Math.sqrt(2*2.5*150*v*h);for(let k=0;k<n;k++)for(const p of P){p.vx+=(-150*p.x-2.5*p.vx)*h+s*gau();p.vy+=(-150*p.y-2.5*p.vy)*h+s*gau();p.x+=p.vx*h;p.y+=p.vy*h}}
+const atoms=n=>[...Array(n)].map(()=>({x:0,y:0,vx:0,vy:0}));
+function arw(g,x,y,a,L,w,c){g.save();g.translate(x,y);g.rotate(a);for(const[co,ex]of[['rgba(255,255,255,.9)',5],[c,0]]){g.strokeStyle=g.fillStyle=co;g.lineWidth=w+ex;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-L/2,0);g.lineTo(L/2-9,0);g.stroke();g.beginPath();g.moveTo(L/2,0);g.lineTo(L/2-14,-8);g.lineTo(L/2-14,8);g.closePath();g.fill();if(ex){g.lineWidth=ex;g.stroke()}}g.restore()}
+// 분자 운동 엔진 : 입자끼리 밀고 당기는 힘 + 충돌 + 온도에 맞는 빠르기 (길이 단위 = 입자 지름)
+const COLR=[[100,116,139],[59,130,246],[249,115,22]];
+function MD(W,H,o){o=o||{};const M={W,H,p:[],top:o.top||0,open:false,sp:o.sp||4.5,g:o.g==null?.3:o.g,gg:0,TS:.2,TL:.5,TG:1.5,sites:[],hit:[],ac:0,out:null};
+ M.add=(x,y,gas,e)=>{const s=Math.sqrt(gas?M.TG:M.TL),q=Object.assign({x,y,vx:gau()*s,vy:gau()*s,gas:gas?1:0,site:null,fx:0,fy:0,h:[]},e||{});M.p.push(q);return q};
+ // 규칙적인 배열 자리
+ M.lattice=(c,n,cx)=>{const a=[];for(let i=0;i<n;i++){const r=i/c|0;a.push({x:cx+(i%c-(c-1)/2)*1.12+(r%2?.28:-.28),y:H-.56-r*.97,q:null})}M.sites=a};
+ // 가장자리·위쪽부터 녹고, 가운데 아래부터 얾
+ M.co=s=>Math.abs(s.x-W/2)*M.cx+(H-s.y);M.cx=.8;
+ M.near=(s,f)=>{let b=null,d=1e9;for(const p of M.p)if(f(p)){const e=(p.x-s.x)**2+(p.y-s.y)**2;if(e<d){d=e;b=p}}return b};
+ const free=p=>{if(p.site){p.site.q=null;p.site=null;p.tr=0;p.w=0}};
+ M.toGas=p=>{free(p);p.gas=1;p.vy=-Math.abs(p.vy)-.9;p.h=[]};M.toLiq=p=>{p.gas=0;p.h=[]};M.free=free;
+ // 고체·기체 입자 수를 목표로 조금씩 바꿈 (녹기·얼기는 아래부터, 승화·기화는 위부터)
+ M.adjust=(nS,nG,m)=>{for(let k=0;k<(m||1);k++){const S=M.p.filter(p=>p.site),G=M.p.filter(p=>p.gas);
+   if(G.length>nG){M.toLiq(G.reduce((a,b)=>b.y>a.y?b:a))}
+   else if(G.length<nG){const L=M.p.filter(p=>!p.gas&&!p.site),A=L.length?L:S;if(A.length)M.toGas(A.reduce((a,b)=>b.y<a.y?b:a))}
+   if(S.length>nS){const A=S.filter(p=>p.site);if(A.length)free(A.reduce((a,b)=>M.co(b.site)>M.co(a.site)?b:a))}
+   else if(S.length<nS){const F=M.sites.filter(s=>!s.q);if(F.length){const s=F.reduce((a,b)=>M.co(b)<M.co(a)?b:a),p=M.near(s,q=>!q.gas&&!q.site)||M.near(s,q=>!q.site);if(p){p.gas=0;p.site=s;s.q=p;p.tr=1}}}}};
+ M.fill=(n,st)=>{M.p=[];M.sites.forEach(s=>s.q=null);if(st===0){for(let i=0;i<n;i++){const s=M.sites[i],p=M.add(s.x,s.y,0);p.site=s;s.q=p}}else if(st===1){const c=Math.floor((W-.4)/1.1);for(let i=0;i<n;i++)M.add(.7+(i%c)*1.1,H-.6-(i/c|0)*1.02,0)}else for(let i=0;i<n;i++)M.add(.8+Math.random()*(W-1.6),M.top+.8+Math.random()*(H-M.top-1.6),1)};
+ const CS=2.5;
+ M.sub=h=>{const P=M.p,n=P.length,gw=Math.max(1,Math.floor(W/CS)),cells=new Map();for(const p of P){p.fx=0;p.fy=p.gas?M.gg:M.g;if(p.w==null)p.w=1;if(p.tr){p.w=0;if((p.x-p.site.x)**2+(p.y-p.site.y)**2<.03)p.tr=0}else if(p.w<1)p.w=Math.min(1,p.w+h*.5);p.far=p.tr}
+  for(let i=0;i<n;i++){const p=P[i],k=(Math.floor(p.y/CS)+40)*64+Math.floor(p.x/CS)+4,c=cells.get(k);c?c.push(i):cells.set(k,[i])}
+  const pr=(a,b)=>{if(a.far||b.far||a.site&&b.site)return;const w=a.w<b.w?a.w:b.w;const dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy;if(r2>6.25)return;const g=a.gas||b.gas;if(g&&r2>1.2599)return;const s=1/Math.max(r2,.68),s6=s*s*s,f=24*w*s6*(2*s6-1)*s,X=f*dx,Y=f*dy;a.fx-=X;a.fy-=Y;b.fx+=X;b.fy+=Y};
+  for(const[k,c]of cells){for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)pr(P[c[i]],P[c[j]]);for(const d of[1,63,64,65]){const e=cells.get(k+d);if(e)for(const i of c)for(const j of e)pr(P[i],P[j])}}
+  for(let i=n-1;i>=0;i--){const p=P[i];let T=p.gas?M.TG:p.site?M.TS:M.TL,ga=p.gas?.12:.9;if(p.site){let X=(p.site.x-p.x)*60,Y=(p.site.y-p.y)*60;const l=Math.hypot(X,Y);if(l>14){X*=14/l;Y*=14/l}p.fx+=X;p.fy+=Y;if(p.far)ga=2.2}
+   if(M.fT)T=M.fT(p,T);const s=Math.sqrt(2*ga*T*h);p.vx+=(p.fx-ga*p.vx)*h+s*gau();p.vy+=(p.fy-ga*p.vy)*h+s*gau();const v=Math.hypot(p.vx,p.vy);if(v>7){p.vx*=7/v;p.vy*=7/v}p.x+=p.vx*h;p.y+=p.vy*h;
+   if(p.x<.5){p.x=.5;p.vx=Math.abs(p.vx)}if(p.x>W-.5){p.x=W-.5;p.vx=-Math.abs(p.vx)}if(p.y>H-.5){p.y=H-.5;p.vy=-Math.abs(p.vy)}
+   if(M.open){if(p.y<-3){P.splice(i,1);M.out&&M.out(p)}}else if(p.y<M.top+.5){if(p.vy<0){M.J=(M.J||0)-p.vy;if(M.hit.length<14)M.hit.push({x:p.x,t:0})}p.y=M.top+.5;p.vy=Math.abs(p.vy)}}};
+ M.step=dt=>{M.ac=Math.min(.12,M.ac+dt*M.sp);while(M.ac>=.008){M.sub(.008);M.ac-=.008}for(const p of M.p)if(p.gas){p.h.push([p.x,p.y]);if(p.h.length>8)p.h.shift()}M.hit.forEach(q=>q.t+=dt);M.hit=M.hit.filter(q=>q.t<.3)};
+ M.draw=(g,x0,y0,S,col)=>{g.lineCap='round';for(const p of M.p)if(p.gas&&p.h.length>2){g.strokeStyle='rgba(249,115,22,.28)';g.lineWidth=S*.32;g.beginPath();p.h.forEach((q,i)=>i?g.lineTo(x0+q[0]*S,y0+q[1]*S):g.moveTo(x0+q[0]*S,y0+q[1]*S));g.stroke()}
+  for(const p of M.p){const c=col?col(p):p.gas?2:p.site?0:1,b=Array.isArray(c)?ballK(c.join(),c):ballK('p'+c,COLR[c]);g.drawImage(b,x0+p.x*S-S*.5,y0+p.y*S-S*.5,S,S)}};
+ return M}
+// 온도에 따른 빠르기 분포 (실제 입자 막대 + 이론 곡선)
+function dist(g,x,y,w,h,V,T,o){o=o||{};const mx=o.mx||3.6,nb=o.nb||18,B=Array(nb).fill(0);V.forEach(v=>{const i=Math.floor(v/mx*nb);if(i<nb)B[i]++});const S=o.st=o.st||[];for(let i=0;i<nb;i++)S[i]=(S[i]||0)*.94+.06*B[i]/Math.max(1,V.length)*nb/mx;const ym=o.ym||1,bw=w/nb,f=v=>v/T*Math.exp(-v*v/2/T);
+ for(let i=0;i<nb;i++){const v=(i+.5)/nb*mx,H=Math.min(1,S[i]/ym)*h;g.fillStyle=o.esc&&v>o.esc?'#f97316':o.c||'#60a5fa';g.fillRect(x+i*bw+1,y+h-H,bw-2,H)}g.strokeStyle='#0f172a';g.lineWidth=3.5;g.beginPath();for(let i=0;i<=60;i++){const v=i/60*mx,Y=y+h-Math.min(1.05,f(v)/ym)*h;i?g.lineTo(x+i/60*w,Y):g.moveTo(x,Y)}g.stroke();g.lineWidth=3;g.strokeStyle='#334155';g.beginPath();g.moveTo(x,y+h);g.lineTo(x+w,y+h);g.stroke();if(o.esc){const X=x+o.esc/mx*w;g.strokeStyle='#dc2626';g.setLineDash([7,6]);g.beginPath();g.moveTo(X,y);g.lineTo(X,y+h);g.stroke();g.setLineDash([])}}
+function jar(g,x0,y0,x1,y1,lip){g.strokeStyle='rgba(100,130,160,.95)';g.lineWidth=7;g.lineJoin='round';g.lineCap='round';g.beginPath();g.moveTo(x0-(lip?9:3),y0-(lip?10:0));g.lineTo(x0-3,y0);g.lineTo(x0-3,y1+3);g.lineTo(x1+3,y1+3);g.lineTo(x1+3,y0);g.lineTo(x1+(lip?9:3),y0-(lip?10:0));g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;g.beginPath();g.moveTo(x0+7,y0+12);g.lineTo(x0+7,y1-18);g.stroke()}
+function plate(g,x0,x1,y,T,lo,hi){const u=clamp((T-20)/(hi-20),0,1),c=clamp((20-T)/(20-lo),0,1);g.fillStyle=lgr(g,0,y,0,y+22,[[0,'#64748b'],[.3,'#e2e8f0'],[1,'#475569']]);rr(g,x0,y+6,x1-x0,20,7);g.fill();g.fillStyle=u>0?`rgb(${lerp(100,249,u)|0},${lerp(116,100,u)|0},${lerp(139,22,u)|0})`:`rgb(${lerp(100,56,c)|0},${lerp(116,189,c)|0},${lerp(139,248,c)|0})`;rr(g,x0+14,y,x1-x0-28,9,4);g.fill();if(u>.02||c>.02){const q=g.createLinearGradient(0,y,0,y-70);q.addColorStop(0,u>0?`rgba(251,146,60,${.45*u})`:`rgba(56,189,248,${.45*c})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(x0+14,y-70,x1-x0-28,70)}}
+/*HCC_PHYS 열의 이동(온도 차에 비례) + 상태 변화에 쓰이는 열 + 입자 운동·빠르기 통계*/
+const S0=24,NP=60,tS=T=>.62*(T+273)/373,rgbs=c=>`rgb(${c.join()})`;
+// 새로 놓은 입자를 그 온도의 빠르기로 고르게 만듦
+function calm(M,n){for(let k=0;k<(n||30);k++){for(let i=0;i<10;i++)M.sub(.008);for(const p of M.p){const s=Math.sqrt(p.gas?M.TG:p.site?M.TS:M.TL);p.vx=gau()*s;p.vy=gau()*s}}}
+// 온도에 맞는 입자 상자 : 상태별 입자 수는 열량으로, 빠르기는 절대 온도로 정함. 뚜껑은 기체가 늘면 올라감
+function Cell(){const M=MD(12.5,13,{sp:4.4,g:.7});M.lattice(10,NP,M.W/2);M.co=s=>s.y+Math.abs(s.x-6.25)*.12;let ad=0;const n=h=>[h.ph===0?Math.round((1-h.f)*NP):0,h.ph===2?NP:h.ph===1?Math.round(h.f*NP):0],top=h=>.9+4.7*(1-(h.ph===2?1:h.ph===1?h.f:0)),heatT=T=>{M.TS=M.TL=M.TG=tS(T)};
+ return{M,set(E){const h=heat(E),c=n(h);heatT(h.T);M.top=top(h);M.fill(NP,c[0]>NP/2?0:c[1]>NP/2?2:1);M.adjust(c[0],c[1],NP*2);calm(M);this.bk=[];this.E=E},
+ step(E,dt){const h=heat(E),c=n(h);heatT(h.T);M.top+=(top(h)-M.top)*Math.min(1,dt*4);ad+=dt*30;const k=Math.min(5,ad|0);ad-=ad|0;if(k)M.adjust(c[0],c[1],k);M.step(dt/TS);const b=this.bk;if(h.ph===1&&h.f>0&&h.f<.93&&this.boil&&Math.random()<dt*7)b.push({x:1+Math.random()*10.5,y:12.8,r:.18+Math.random()*.2});b.forEach(q=>{q.y-=dt/TS*4;q.r+=dt/TS*.14});const lv=13-this.lv()/S0;this.bk=b.filter(q=>q.y>lv+.4)},
+ lv(){let a=0,l=0;for(const p of M.p){if(!p.gas)a++;if(!p.gas&&!p.site)l++}return l>4?a*1.1/M.W*S0+6:0},bk:[],
+ draw(g,x0,y0){const x1=x0+300,y1=y0+312,h=this.lv(),yt=y0+M.top*S0;g.fillStyle='rgba(255,255,255,.94)';g.fillRect(x0,y0,300,312);if(h){g.fillStyle='rgba(96,165,250,.24)';g.fillRect(x0,y1-h,300,h)}for(const q of this.bk){g.strokeStyle='rgba(37,99,235,.55)';g.fillStyle='rgba(255,255,255,.75)';g.lineWidth=2.5;g.beginPath();g.arc(x0+q.x*S0,y0+q.y*S0,q.r*S0,0,6.3);g.fill();g.stroke()}M.draw(g,x0,y0,S0);jar(g,x0,y0,x1,y1,0);g.fillStyle=lgr(g,0,yt-15,0,yt,[[0,'#cbd5e1'],[.5,'#f8fafc'],[1,'#94a3b8']]);rr(g,x0+3,yt-15,294,15,5);g.fill();g.strokeStyle='#64748b';g.lineWidth=2;g.stroke();g.fillStyle='#64748b';rr(g,x0+134,yt-25,32,10,4);g.fill()},
+ V(){return M.p.map(p=>Math.hypot(p.vx,p.vy))}}}
+const maxw=(v,T)=>v/T*Math.exp(-v*v/2/T);
+// 입자 빠르기 분포 : 막대 = 화면 입자의 실제 빠르기, 검은 선 = 이 온도에서 예상되는 분포, 점선 = 처음 온도
+function curve(g,x,y,w,h,mx,ym,T,c,lw,d){g.strokeStyle=c;g.lineWidth=lw;g.setLineDash(d||[]);g.beginPath();for(let i=0;i<=70;i++){const Y=y+h-Math.min(1.04,maxw(i/70*mx,T)/ym)*h;i?g.lineTo(x+i/70*w,Y):g.moveTo(x,Y)}g.stroke();g.setLineDash([])}
+function hist(g,x,y,w,h,V,T,T0,S,o){o=o||{};const nb=o.nb||16,mx=o.mx||3,ym=o.ym||1.02,B=Array(nb).fill(0),bw=w/nb;V.forEach(v=>{const i=v/mx*nb|0;if(i<nb)B[i]++});const k=S.n?.975:0;S.n=1;for(let i=0;i<nb;i++){S[i]=(S[i]||0)*k+(1-k)*B[i]/Math.max(1,V.length)*nb/mx;const H=Math.min(1.04,S[i]/ym)*h;g.fillStyle=o.c||'#60a5fa';g.fillRect(x+i*bw+1,y+h-H,bw-2,H)}if(T0)curve(g,x,y,w,h,mx,ym,T0,'#64748b',3,[8,7]);curve(g,x,y,w,h,mx,ym,T,'#0f172a',4);g.strokeStyle='#334155';g.lineWidth=3;g.beginPath();g.moveTo(x,y+h);g.lineTo(x+w,y+h);g.stroke()}
+function dpan(id,V,T,T0,S,o){o=o||{};const{g,sc}=view($(id),640,244),z=sc<.62?1.3:1;g._raw=1;g.fillStyle='#fff';g.fillRect(-600,-600,2600,2400);txt(g,o.t||'입자의 빠르기 분포',18,30,27*z,'#0f172a','left');if(o.m!=='')txt(g,o.m||'평균 '+Math.sqrt(T/T0).toFixed(2)+'배',622,30,27*z,'#b91c1c','right');hist(g,30,46,580,158,V,T,T0,S,o);txt(g,'느림',30,234,25*z,'#475569','left');txt(g,o.r||'점선: 처음 온도',320,234,25*z,'#475569','center');txt(g,'빠름 →',610,234,25*z,'#475569','right');g._raw=0;g.restore()}
+function hArrows(g,x,y,n,gap,q,up,c){const t=performance.now()/1000,m=clamp(Math.round(q*n),1,n);for(let i=0;i<m;i++){const u=(t*1.1+i*.31)%1;g.globalAlpha=Math.sin(u*3.14);arw(g,x+(i-(m-1)/2)*gap,y+(up?1:-1)*(22-u*44),up?-1.571:1.571,36,7,c);g.globalAlpha=1}}
+// ---- tab1 
+let E1,E2,E3,E4,EEND,real1=false;
+// 구간별 필요한 열 (물 1 g, cal) : 얼음 10 · 융해 80 · 물 100 · 기화 540 · 수증기 10 → 기본 화면은 보기 쉽게 줄임
+function setR(r){real1=r;const L=r?[10,80,100,540,10]:[10,62,100,160,10];E1=L[0];E2=E1+L[1];E3=E2+L[2];E4=E3+L[3];EEND=E4+L[4]}setR(false);
+function heat(E){if(E<E1)return{T:-20+E/E1*20,ph:0,f:0};if(E<E2)return{T:0,ph:0,f:(E-E1)/(E2-E1),mix:HOT?'녹는 중':'어는 중'};if(E<E3)return{T:(E-E2)/(E3-E2)*100,ph:1,f:0};if(E<E4)return{T:100,ph:1,f:(E-E3)/(E4-E3),mix:HOT?'끓는 중':'액화 중'};return{T:100+(E-E4)/(EEND-E4)*20,ph:2,f:0}}
+const cv1=$('#c1'),C1=Cell(),b1={fill(){},set(){C1.boil=HOT;C1.set(E);S1h={}}};let S1h={},E=HOT?0:EEND,run1=false,tm1=0,pts=[],done1=false,foundM=false,foundB=false,q1=0;
+const GX=[438,780],GY=[70,372],gyT=T=>GY[1]-(T+20)/150*(GY[1]-GY[0]),src=()=>{const s=+$('#r1').value;return HOT?140+s*26:-30-s*7};
+b1.set();
+function step1(dt){if(run1){const Ta=src(),T=heat(E).T;
+  // 이동하는 열 = 전달 계수 × (가열판 또는 냉각판 온도 − 물질 온도)
+  q1=(HOT?.044:.08)*EEND/342*(Ta-T);E=clamp(E+q1*dt,0,EEND);tm1+=dt;const h=heat(E);if(!pts.length||tm1-pts[pts.length-1][0]>.15)pts.push([tm1,h.T]);
+  if(HOT?E>=EEND:E<=0){run1=false;done1=true;pts.push([tm1,h.T]);$('#go1').textContent=HOT?'🔥 가열 시작':'❄ 냉각 시작';$('#go1').disabled=true;sOK();$('#s1').className='say ok';$('#s1').textContent='✅ '+(HOT?'가열':'냉각')+' 끝! 이제 그래프에서 온도가 변하지 않는 평평한 곳을 터치해 보세요.';hud()}
+  else{const m=h.mix;if(m!==step1.m){step1.m=m;$('#s1').className='say';$('#s1').textContent=HOT?(m?(h.ph?'🫧 끓는 중: 받은 열이 입자 사이를 멀리 떼어 놓는 데 쓰여 온도가 그대로예요. 빠르기 분포도 그대로인지 보세요.':'💧 녹는 중: 받은 열이 규칙적인 배열을 푸는 데 쓰여 온도가 그대로예요.'):'🔥 가열 중: 받은 열로 입자 운동이 활발해지며 온도가 올라가요.'):(m?(h.ph?'💧 액화 중: 입자가 모이며 내보내는 열 때문에 온도가 그대로예요. 빠르기 분포도 그대로인지 보세요.':'🧊 어는 중: 규칙적으로 배열하며 내보내는 열 때문에 온도가 그대로예요.'):'❄ 냉각 중: 열을 내보내며 입자 운동이 느려지고 온도가 내려가요.')}}}
+ const h=heat(E);if(mode===1)C1.step(E,dt);$('#tp1').textContent=Math.round(h.T)+' ℃';$('#tm1').textContent=tm1.toFixed(1)+' 초';$('#tg1').textContent=(h.mix||NM[h.ph])+' '+Math.round(h.T)+'℃'}
+const sens=e=>Math.min(e,E1)+clamp(e-E2,0,E3-E2)+Math.max(0,e-E4);
+function axes(g,z,xl){g.fillStyle='#fff';rr(g,GX[0]-58,GY[0]-26,GX[1]-GX[0]+72,GY[1]-GY[0]+62,12);g.fill();[0,50,100].forEach(T=>{g.setLineDash(T===50?[]:[7,6]);g.strokeStyle=T===50?'#e2e8f0':'#94a3b8';g.lineWidth=2;g.beginPath();g.moveTo(GX[0],gyT(T));g.lineTo(GX[1],gyT(T));g.stroke()});g.setLineDash([]);g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(GX[0],GY[0]-14);g.lineTo(GX[0],GY[1]);g.lineTo(GX[1],GY[1]);g.stroke();[100,50,0].forEach(T=>txt(g,T,GX[0]-8,gyT(T)+8,24*z,'#0f172a','right',46));txt(g,'온도(℃)',GX[0]-44,GY[0]-38,24*z,'#334155','left');txt(g,xl,GX[1],GY[1]+30,24*z,'#334155','right')}
+function draw1(){const{g,sc}=view(cv1,LW,LH2),z=sc<.62?1.3:1,h=heat(E);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH2);g._raw=1;const Ta=src(),x0=36,y0=68;
+ if(HOT)plate(g,16,356,388,run1?Ta:25,-20,400);else plate(g,16,356,388,run1?Ta:20,-100,130);C1.draw(g,x0,y0);txt(g,(h.mix||NM[h.ph])+' '+h.T.toFixed(0)+'℃',186,46,34,['#475569','#2563eb','#ea580c'][h.mix?1:h.ph],'center',340,1);
+ if(run1){hArrows(g,186,398,7,42,Math.abs(q1)/(HOT?15:16),HOT,HOT?'#ea580c':'#0284c7')}
+ axes(g,z,'시간(초)');const tm=Math.max(30,tm1*1.04),X=t=>GX[0]+t/tm*(GX[1]-GX[0]);for(let i=1;i<=3;i++){const s=Math.round(tm/3.5/5)*5*i;if(s<tm*.62&&s>0)txt(g,s,X(s),GY[1]+30,22*z,'#64748b')}
+ g.strokeStyle='#dc2626';g.lineWidth=7;g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),gyT(q[1])):g.moveTo(X(q[0]),gyT(q[1])));g.stroke();if(pts.length){const q=pts[pts.length-1];g.fillStyle='#dc2626';g.beginPath();g.arc(X(q[0]),gyT(q[1]),10,0,6.3);g.fill()}
+ if(foundM)txt(g,HOT?'융해: 녹는점 0℃':'응고: 어는점 0℃',GX[HOT?1:0]+(HOT?-4:10),gyT(0)-(HOT?-0:16)+(HOT?-14:0),25*z,'#15803d',HOT?'right':'left',330,1);if(foundB)txt(g,HOT?'기화: 끓는점 100℃':'액화: 100℃',HOT?GX[0]+10:GX[1]-4,gyT(100)-16,25*z,'#15803d',HOT?'left':'right',330,1);
+ if(done1&&!(foundM&&foundB))txt(g,'👆 평평한 곳을 터치!',(GX[0]+GX[1])/2,gyT(50)+10,27*z,'#1d4ed8','center',330,1);
+ pnl(g,16,446,768,164);const e=HOT?E:EEND-E,a=HOT?sens(E):sens(EEND)-sens(E),b=e-a,t=sens(EEND);txt(g,HOT?'받은 열은 어디에 쓰였을까?':'내보낸 열은 어디에서 나왔을까?',36,482,27*z,'#0f172a','left');txt(g,run1?(HOT?'가열판 ':'냉각판 ')+Ta+'℃':'',764,482,25*z,HOT?'#c2410c':'#0369a1','right');
+ [[HOT?'입자 운동 ↑ (온도 변화)':'입자 운동 ↓ (온도 변화)',a,'#ef4444'],[HOT?'입자 배열을 바꿈 (상태 변화)':'입자가 모임 (상태 변화)',b,'#16a34a']].forEach((r,i)=>{const y=498+i*52;txt(g,r[0],36,y+32,25*z,r[2]==='#ef4444'?'#b91c1c':'#15803d','left',350);hbar(g,398,y+8,366,30,r[1]/(EEND-t),r[2])});
+ g._raw=0;g.restore();dpan('#c1g',C1.V(),tS(h.T),tS(HOT?-20:120),S1h,{r:HOT?'점선: −20℃일 때':'점선: 120℃일 때',m:'평균 빠르기 '+Math.round(Math.sqrt(tS(h.T)/tS(HOT?-20:120))*100)+'%'})}
+cv1.addEventListener('pointerdown',e=>{if(!done1)return;const[x,y]=toL(cv1,e,LW,LH2);if(x<GX[0]||x>GX[1]||y>GY[1]+20)return;const T=(GY[1]-y)/(GY[1]-GY[0])*150-20;
+ if(Math.abs(T)<13&&!foundM){foundM=true;sOK();$('#s1').className='say ok';$('#s1').textContent=HOT?'✅ 0℃의 평평한 구간: 융해! 열을 흡수하지만 온도는 일정 → 이때의 온도가 녹는점이에요.':'✅ 0℃의 평평한 구간: 응고! 열을 방출하지만 온도는 일정 → 이때의 온도가 어는점이에요.'}
+ else if(Math.abs(T-100)<13&&!foundB){foundB=true;sOK();$('#s1').className='say ok';$('#s1').textContent=HOT?'✅ 100℃의 평평한 구간: 기화(끓음)! 이때의 온도가 끓는점이에요.':'✅ 100℃의 평평한 구간: 액화! 열을 방출하지만 온도는 일정해요.'}else if(!(foundM&&foundB))sNO();
+ const A=HOT?['녹는점','끓는점']:['어는점','액화 구간'];$('#ms1x').textContent=(foundM?'✔ ':'☐ ')+A[0]+' '+(foundB?'✔ ':'☐ ')+A[1];hud();if(foundM&&foundB&&!LAB._c1){LAB._c1=1;say((HOT?'녹는점·끓는점':'어는점·액화 구간')+' 찾기 성공 🎉',3200);confetti(HOT?['🔥','📈']:['❄','📉'])}});
+// ---- tab2 : 주변(피부·공기·음료…)과 상태가 변하는 물질 사이의 열 이동
+const cv2=$('#c2');
+// [이름, 변화, 설명, 주변, 주변 상태(0고체 1액체 2기체), 물질, 처음 상태, 나중 상태, 주변 처음 온도, 나중 온도, 물질 쪽 온도, 상태 변화가 없을 때 나중 온도]
+const SC=HOT?[['🥵 땀이 증발할 때','기화','피부의 열을 흡수해서 시원해져요.','피부',0,'땀',1,2,34,31,24,34],['🧴 손등에 바른 에탄올','기화','손등의 열을 흡수해서 시원해져요.','손등',0,'에탄올',1,2,33,27,12,33],['🍦 아이스크림이 녹을 때','융해','주변의 열을 흡수해 주변이 차가워져요.','주변 공기',2,'아이스크림',0,1,28,20,0,28],['🧊 음료 속 얼음','융해','음료의 열을 흡수해서 음료가 시원해져요.','음료',1,'얼음',0,1,25,9,0,25],['🌫 드라이아이스','승화','주변 열을 흡수해서 아이스크림이 차갑게 유지돼요.','주변 공기',2,'드라이아이스',0,2,20,4,-78,20]]
+ :[['☁ 이슬·서리가 맺힐 때','액화','수증기가 물이 되며 열을 방출해 주변이 따뜻해져요. (서리는 승화)','풀잎',0,'수증기',2,1,5,8,10,5],['❄ 눈이 내릴 때','승화','수증기가 얼음 결정이 되며 열을 방출해 눈 오는 날이 포근해요.','주변 공기',2,'수증기',2,0,-15,-12,-8,-15],['🍊 과수원에 물 뿌리기','응고','물이 얼며 열을 방출해 냉해를 막아 줘요.','꽃눈',0,'뿌린 물',1,0,-4,-.6,0,-6],['♨ 수증기 화상','액화','100℃ 수증기가 피부에서 물이 되며 많은 열을 방출해 더 위험해요.','피부',0,'수증기',2,1,34,58,100,40],['🧤 손난로(액체 굳는 찜질팩)','응고','액체가 굳으며 열을 방출해 따뜻해져요.','손',0,'손난로 액체',1,0,28,38,50,28]];
+const NS2=40,S2=23,ST2=['고체','액체','기체'];let sc2=-1,Ts=HOT?30:20,seen2=[0,0,0,0,0],MA=null,MB=null,Tr=[],f2=0,t2=0,q2=0,qm2=1,h2=[],ad2=0,S2h={},ok2=0;
+const T2=u=>.5*(HOT?1-.5*u:1+.75*u),u2=()=>{const s=SC[sc2];return clamp((Ts-s[8])/(s[9]-s[8]),0,1)};
+function init2(){const s=SC[sc2];MA=MD(440/S2,214/S2,{sp:4.4,g:.7});MA.lattice(14,NS2,MA.W/2);MA.TS=.4;MA.TL=.5;MA.TG=.9;MA.fill(NS2,s[6]);MB=MD(440/S2,120/S2,{sp:4.4,g:s[4]===2?0:.7});MB.lattice(15,75,MB.W/2);MB.TS=MB.TL=MB.TG=T2(0);MB.fill([75,68,26][s[4]],s[4]);calm(MA);calm(MB);Tr=Array(6).fill(s[8]);Ts=s[8];f2=t2=ad2=ok2=0;h2=[[0,Ts]];S2h={};qm2=Math.abs(s[10]-s[8])}
+function rsc(){$('#sc2').innerHTML='';SC.forEach((s,i)=>{const b=document.createElement('button');b.className='btn'+(i===sc2?' on2':'');b.textContent=s[0]+(seen2[i]?' ✔':'');b.onclick=()=>{sc2=i;seen2[i]=1;init2();rsc();sTap();$('#s2').className='say ok';$('#s2').innerHTML=s[1]+'할 때 열을 <b>'+(HOT?'흡수':'방출')+'</b>해요. '+s[2];$('#t2').textContent=s[0]+' → 왜 '+(HOT?'시원할까?':'따뜻할까?');hud();if(seen2.every(x=>x)&&!LAB._c2){LAB._c2=1;sOK();say('열 '+(HOT?'흡수':'방출')+' 5가지 확인 🎉',3000);confetti(HOT?['🥵','❄']:['🥶','♨'])}};$('#sc2').appendChild(b)})}
+function step2(dt){if(sc2<0)return;const s=SC[sc2],D=s[9]-s[8],k0=Math.log((s[10]-s[8])/(s[10]-s[9]))/8;let r=dt;while(r>1e-6){const h=Math.min(r,.03);r-=h;
+  // 접촉면의 열 이동(온도 차에 비례) → 주변 속 열전도(층 6개) → 옮겨 간 열만큼 상태 변화
+  q2=f2<1&&t2>.8?k0*1.25*(s[10]-Tr[0]):0;let dT=q2*h;if(q2){const m=(1-f2)*D;if(Math.abs(dT)>Math.abs(m))dT=m;f2=Math.min(1,f2+dT/D);if(f2>.9999)f2=1;Tr[0]+=dT*6}const c=6*h,o=Tr.slice();for(let i=0;i<6;i++)Tr[i]+=c*((i?o[i-1]-o[i]:0)+(i<5?o[i+1]-o[i]:0));t2+=h}
+ Ts=Tr.reduce((a,b)=>a+b)/6;$('#tg2').textContent=s[3]+' 온도 '+Ts.toFixed(1)+'℃';if(t2-h2[h2.length-1][0]>.12&&t2<14)h2.push([t2,Ts]);
+ if(mode!==2)return;const n=(p,f)=>[Math.round(NS2*((s[6]===0?1-f:0)+(s[7]===0?f:0))),Math.round(NS2*((s[6]===2?1-f:0)+(s[7]===2?f:0)))],c=n(0,f2);ad2+=dt*30;const k=Math.min(4,ad2|0);ad2-=ad2|0;if(k)MA.adjust(c[0],c[1],k);MB.TS=MB.TL=MB.TG=T2(u2());MA.step(dt/TS);MB.step(dt/TS)}
+const mixc=(a,b,u)=>a.map((v,i)=>Math.round(lerp(v,b[i],u))),CW=[239,68,68],CB=[56,150,236];
+function draw2(){const{g,sc}=view(cv2,LW,LH2),z=sc<.62?1.3:1;g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH2);g._raw=1;if(sc2<0){txt(g,'👉 상황을 고르면 입자와 열의 이동이 보여요',400,300,32,'#475569','center',740);g._raw=0;g.restore();return}
+ const s=SC[sc2],x0=24,ya=60,yb=290,D=s[9]-s[8],up=HOT;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x0,ya,440,214);const nl=MA.p.filter(p=>!p.gas&&!p.site).length;if(nl>4){const h=MA.p.filter(p=>!p.gas).length*1.1/MA.W*S2+6;g.fillStyle='rgba(96,165,250,.24)';g.fillRect(x0,ya+214-h,440,h)}
+ // 주변의 온도 분포 (접촉면에서 먼 쪽으로 열전도)
+ const rel=T=>clamp((T-Math.min(s[8],s[9]))/Math.abs(D),0,1),cl=T=>mixc(CB,CW,clamp(rel(T),0,1)),q=g.createLinearGradient(0,yb,0,yb+124);Tr.forEach((T,i)=>q.addColorStop(i/5,`rgba(${cl(T).join()},.3)`));g.fillStyle='#fff';g.fillRect(x0,yb,440,124);g.fillStyle=q;g.fillRect(x0,yb,440,124);
+ MA.draw(g,x0,ya,S2);MB.draw(g,x0,yb+2,S2,p=>{const T=Tr[clamp(p.y/MB.H*6|0,0,5)],v=Math.round(clamp(rel(T),0,1)*14)/14;return mixc(CB,CW,v)});
+ g.strokeStyle='#475569';g.lineWidth=5;rr(g,x0-3,ya-3,446,yb+130-ya,12);g.stroke();g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(x0,yb-6);g.lineTo(x0+440,yb-6);g.stroke();
+ if(q2)hArrows(g,x0+220,yb-6,7,58,Math.abs(q2)/(Math.abs(D)*.26),up,'#ea580c');
+ txt(g,s[5]+' · '+(f2<=0?ST2[s[6]]:f2<1?s[1]+' 중':ST2[s[7]]),x0+4,42,28*z,'#1d4ed8','left',440,1);
+ // 오른쪽 : 온도계
+ const X=516,lo=Math.min(s[8],s[9],s[11]),hi=Math.max(s[8],s[9],s[11]),pd=(hi-lo)*.35,Y=T=>380-(T-lo+pd)/(hi-lo+2*pd)*290;g.fillStyle='#fff';g.strokeStyle='#475569';g.lineWidth=4;rr(g,X-15,76,30,318,15);g.fill();g.stroke();g.beginPath();g.arc(X,398,24,0,6.3);g.fill();g.stroke();g.fillStyle='#ef4444';g.beginPath();g.arc(X,398,17,0,6.3);g.fill();g.fillRect(X-8,Y(Ts),16,398-Y(Ts));g.strokeStyle='#64748b';g.lineWidth=3;g.beginPath();g.moveTo(X+17,Y(s[8]));g.lineTo(X+30,Y(s[8]));g.stroke();txt(g,'처음 '+s[8]+'℃',X+36,Y(s[8])+9,25*z,'#64748b','left',220);
+ txt(g,s[3]+' 온도',660,42,28*z,'#0f172a','center',240,1);const yy=clamp(Y(Ts)+14,100,400);txt(g,Ts.toFixed(1)+'℃',X+34,Math.abs(yy-Y(s[8]))<44?Y(s[8])+(D<0?56:-26):yy,42,D<0?'#0369a1':'#b91c1c','left',0,1);
+ pnl(g,16,440,768,170);txt(g,up?s[3]+' → '+s[5]+' : 열 흡수':s[5]+' → '+s[3]+' : 열 방출',36,478,29*z,'#c2410c','left',728);txt(g,s[1]+'한 양',36,526,26*z,'#334155','left',150);hbar(g,196,504,480,28,f2,'#16a34a');txt(g,Math.round(f2*100)+'%',764,526,26*z,'#15803d','right');
+ txt(g,f2<1?(up?s[1]+'하려면 열이 필요해서 주변에서 가져와요':'입자가 모이면서 남는 열을 주변에 내보내요'):s[3]+'의 온도가 '+Math.abs(D).toFixed(D%1?1:0)+'℃ '+(D<0?'낮아졌어요':'높아졌어요'),400,586,27*z,f2<1?'#334155':'#15803d','center',728);
+ g._raw=0;g.restore();const S=[{p:h2.map(p=>[p[0],lerp(s[8],s[11],1-Math.exp(-p[0]/4))]),c:'#94a3b8',w:4,d:[9,8]},{p:h2,c:D<0?'#0284c7':'#dc2626'}];const a=Math.floor(lo-pd*.6),b=Math.ceil(hi+pd*.6);graph('#c2g',S,{tm:14,y0:a,ym:b,n:4,f:v=>(b-a)<12?v.toFixed(1):Math.round(v),lg:[['- - 상태 변화가 없다면','#64748b']],xl:'시간 →'});dpan('#c2d',MB.p.map(p=>Math.hypot(p.vx,p.vy)),T2(u2()),T2(0),S2h,{t:s[3]+' 입자의 빠르기',m:HOT?'느려져요':'빨라져요'})}
 // ---- tab3
 const IT=[['🧊 얼음이 녹는다(융해)',0],['💧 물이 언다(응고)',1],['👕 빨래가 마른다(기화)',0],['🪟 창문에 물방울이 맺힌다(액화)',1],['🌫 드라이아이스가 작아진다(승화)',0],['❄ 수증기가 서리가 된다(승화)',1],['🍲 물이 끓는다(기화)',0],['🕯 촛농이 굳는다(응고)',1]];
 let sel3=-1,ok3=[];
-function r3(){$('#it3').innerHTML='';IT.forEach((x,i)=>{if(ok3[i])return;const b=document.createElement('button');b.className='item'+(sel3===i?' sel':'');b.textContent=x[0];b.onclick=()=>{sel3=i;sTap();r3();$('#s3').className='say';$('#s3').textContent='👉 열을 흡수할까요, 방출할까요?'};$('#it3').appendChild(b)});
+function r3(){$('#it3').innerHTML='';IT.forEach((x,i)=>{if(ok3[i])return;const b=document.createElement('button');b.className='item'+(sel3===i?' sel':'');b.textContent=x[0];b.onclick=()=>{sel3=i;show3(i,0);sTap();r3();$('#s3').className='say';$('#s3').textContent='👉 열을 흡수할까요, 방출할까요?'};$('#it3').appendChild(b)});
  for(let k=0;k<2;k++)$('#bn'+k).innerHTML=IT.map((x,i)=>ok3[i]&&x[1]===k?'<span class="chip">'+x[0].split('(')[1].replace(')','')+'</span>':'').join('')}
 document.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(sel3<0){say('먼저 카드를 눌러요',1500);return}const k=+b.dataset.b,it=IT[sel3];
- if(it[1]===k){ok3[sel3]=1;sOK();$('#s3').className='say ok';$('#s3').textContent='⭕ '+it[0]+' → '+(k?'열 방출':'열 흡수');sel3=-1;r3();hud();if(ok3.every(x=>x)){say('열 출입 분류 완료 🎉',3000);confetti(['🔥','❄'])}}
+ if(it[1]===k){ok3[sel3]=1;show3(sel3,1);sOK();$('#s3').className='say ok';$('#s3').textContent='⭕ '+it[0]+' → '+(k?'열 방출':'열 흡수');sel3=-1;r3();hud();if(ok3.every(x=>x)){say('열 출입 분류 완료 🎉',3000);confetti(['🔥','❄'])}}
  else{sNO();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);$('#s3').className='say bad';$('#s3').textContent='❌ 아니에요. 입자 사이가 멀어지는 변화인지, 가까워지는 변화인지 생각해 보세요.'}});
-function step3(dt){}
-function draw3(){}
+// ---- tab3 카드마다 입자의 변화를 보여 줌
+const cv3=$('#c3'),W3S=[[0,1],[1,0],[1,2],[2,1],[0,2],[2,0],[1,2],[1,0]],N3c=36,LH3=330;let M3=null,p3=-1,t3=0,a3=0,done3=0;
+function show3(i,d){if(i!==p3){M3=MD(300/22,236/22,{sp:4.4,g:.7});M3.lattice(10,N3c,M3.W/2);M3.TS=.4;M3.TL=.5;M3.TG=.9;M3.fill(N3c,W3S[i][0]);calm(M3);t3=0}else if(d)t3=.4;p3=i;done3=d}
+function step3(dt){if(mode!==3||p3<0)return;t3+=dt;if(t3>7){const d=done3,i=p3;p3=-1;show3(i,d)}const u=clamp((t3-.9)/3,0,1),[a,b]=W3S[p3],c=k=>Math.round(N3c*((a===k?1-u:0)+(b===k?u:0)));a3+=dt*30;const k=Math.min(4,a3|0);a3-=a3|0;if(k)M3.adjust(c(0),c(2),k);M3.step(dt/TS)}
+function draw3(){const{g,sc}=view(cv3,LW,LH3),z=sc<.62?1.3:1;g.fillStyle='#f8fafc';g._raw=1;g.fillRect(-900,-600,2600,2000);g._raw=1;if(p3<0)txt(g,'👇 카드를 누르면 입자의 변화가 보여요',400,175,32,'#475569','center',740);else{const x0=250,y0=56,x1=550,y1=292,[a,b]=W3S[p3];g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x0,y0,300,236);const nl=M3.p.filter(p=>!p.gas&&!p.site).length;if(nl>4){const h=M3.p.filter(p=>!p.gas).length*1.1/M3.W*22+6;g.fillStyle='rgba(96,165,250,.24)';g.fillRect(x0,y1-h,300,h)}M3.draw(g,x0,y0,22);jar(g,x0,y0,x1,y1,0);txt(g,IT[p3][0].replace(/^\S+ /,''),400,34,29*z,'#0f172a','center',760,1);
+  const N=['고체','액체','기체'];txt(g,N[a],120,250,34,'#475569');txt(g,'처음',120,212,25*z,'#64748b');txt(g,N[b],680,250,34,'#1d4ed8');txt(g,'나중',680,212,25*z,'#64748b');
+  if(done3){const up=b>a,t=performance.now()/1000;for(const s of[-1,1])for(let i=0;i<3;i++){const u=(t*.9+i*.33)%1,d=up?74-u*54:20+u*54;g.globalAlpha=Math.sin(u*3.14);arw(g,s<0?x0-d:x1+d,104+i*32,(s<0)===up?0:3.1416,48,8,up?'#ea580c':'#0284c7');g.globalAlpha=1}txt(g,up?'열 흡수':'열 방출',110,84,31,up?'#c2410c':'#0369a1','center',200,1);txt(g,up?'멀어져요':'가까워져요',684,84,31,'#15803d','center',210,1)}else{txt(g,'입자 사이가',120,96,27*z,'#334155','center',220);txt(g,'어떻게 될까?',120,132,27*z,'#334155','center',220)}}g._raw=0;g.restore()}
 const LAB={key:'heatrel',
  quiz:[
  {q:'열을 방출하는 상태 변화가 아닌 것은?',o:['응고','액화','융해'],a:2,e:'융해는 열을 흡수해요. 응고·액화·승화(기→고)는 열을 방출해요.'},
@@ -722,9 +839,9 @@ const LAB={key:'heatrel',
  {q:'이 가상실험의 시간·열량 값은?',o:['실제 측정값','단순화한 모형','무작위'],a:1,e:'구간 길이는 보기 쉽게 단순화했어요.'}],
  segs:()=>[['냉각 곡선',foundM&&foundB],['열 방출',!!LAB._c2],['흡수/방출 분류',ok3.every(x=>x)]],
  reset(){LAB._c1=LAB._c2=0;E=EEND;run1=false;tm1=0;pts=[];done1=false;foundM=foundB=false;b1.fill();b1.set(2);$('#go1').disabled=false;$('#go1').textContent='❄ 냉각 시작';$('#ms1x').textContent='냉각이 끝나면 그래프의 평평한 곳(100℃, 0℃)을 터치하세요';sc2=-1;Ts=20;seen2=[0,0,0,0,0];rsc();$('#tg2').textContent='주변 온도 20℃';$('#t2').textContent='🥶 왜 따뜻해질까?';
-  sel3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='[냉각 시작]을 눌러 온도가 어떻게 변하는지 그래프로 확인하세요.';$('#s2').textContent='상황 카드를 눌러 보세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
- init(){sl('r1',v=>v,()=>{});$('#go1').onclick=()=>{if(done1)return;run1=!run1;$('#go1').textContent=run1?'⏸ 잠시 멈춤':'❄ 냉각 계속';sTap();if(run1){$('#s1').className='say';$('#s1').textContent='❄ 냉각 중...'}};$('#rs1').onclick=()=>{LAB.reset();hud()}},
- frame(dt){dt*=TS;step1(dt);step2(dt);step3(dt);if(mode===1)draw1();else if(mode===2)draw2()},
+  sel3=-1;p3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='[냉각 시작]을 눌러 온도가 어떻게 변하는지 그래프로 확인하세요.';$('#s2').textContent='상황 카드를 눌러 보세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
+ init(){sl('r1',v=>v,()=>{});$('#go1').onclick=()=>{if(done1)return;run1=!run1;$('#go1').textContent=run1?'⏸ 잠시 멈춤':'❄ 냉각 계속';sTap();if(run1){$('#s1').className='say';$('#s1').textContent='❄ 냉각 중...'}};$('#rs1').onclick=()=>{LAB.reset();hud()};$('#rr1').onclick=()=>{setR(!real1);$('#rr1').textContent=real1?'📏 보기 쉬운 비율로':'📏 실제 열량 비율로';$('#rr1').classList.toggle('on2',real1);sTap();LAB.reset();hud();$('#s1').textContent=real1?'실제 물의 열량 비율이에요. 기화에는 융해보다 약 7배 많은 열이 필요해요.':'구간 길이를 보기 쉽게 줄였어요.'}},
+ frame(dt){dt*=TS;step1(dt);step2(dt);step3(dt);if(mode===1)draw1();else if(mode===2)draw2();else if(mode===3)draw3()},
  auto(){$('#r1').value=10;$('#go1').click();for(let i=0;i<4000&&!done1;i++)step1(.05);foundM=foundB=true;SC.forEach((s,i)=>{rsc();$('#sc2').children[i].click()});IT.forEach((x,i)=>{sel3=i;document.querySelectorAll('.bin')[x[1]].click()});hud();return{done1,pts:pts.length,c2:LAB._c2}}};
 
 boot();

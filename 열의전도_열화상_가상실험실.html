@@ -537,6 +537,8 @@ const go=()=>{if(!Object.keys(FL).length)return;scan(document.body);let q=new Se
 return G})();
 </script>
 <!-- /RXGFX_1222A -->
+<style>/*HCD2*/#m2 .wrap{max-width:1760px}#m2 .cvw canvas#c2{height:clamp(340px,64vh,840px)}.cvg2{border:3px solid #cbd5e1;border-radius:14px;overflow:hidden;margin:8px 0;background:#fff}.cvg2 canvas{display:block;width:100%;height:clamp(170px,30vh,350px)}#m2 .pres .btn{min-height:60px;line-height:1.2}#mt2 .btn{flex:1 1 90px}
+@media (max-width:980px){#m2 .two7{grid-template-columns:minmax(0,1fr)}#m2 .cvw canvas#c2{height:auto;aspect-ratio:800/620}}body.ph #m2 .cvw canvas#c2{height:auto;aspect-ratio:800/620}</style>
 </head><body>
 <header>
   <h1>🔥 열의 이동: 전도</h1>
@@ -570,13 +572,14 @@ return G})();
 <section class="mode" id="m2"><div class="wrap">
 <div class="two7">
  <div class="card"><div class="ct">🔬 막대 속 입자들은 열을 어떻게 전달할까?</div>
-  <div class="cvw tall"><canvas id="c2"></canvas><div class="tg">입자 모형 (막대 확대)</div></div>
+  <div class="cvw tall"><canvas id="c2"></canvas></div>
   <div class="say" id="s2">불꽃을 켜고 입자의 떨림이 어떻게 퍼지는지 관찰하세요.</div></div>
  <div class="card"><div class="ct">🎛 조작 패널</div>
-  <div class="pres"><button class="btn big" id="go2">🔥 왼쪽 끝 가열</button><button class="btn" id="rs2">↺ 처음 상태</button><button class="btn tsb">⏩ 빠르게 ×1</button></div>
-  <div class="pres" style="margin-top:8px"><button class="btn" id="tr2">👁 입자 1개 따라가기</button></div>
+  <div class="pres"><button class="btn big" id="go2">🔥 가열</button><button class="btn" id="rs2">↺ 다시</button><button class="btn tsb">⏩ 빠르게 ×1</button></div>
+  <div class="pres" id="mt2" style="margin-top:8px"><button class="btn" data-k="2">구리<br>빠르게</button><button class="btn on2" data-k="1">철<br>보통</button><button class="btn" data-k=".3">유리<br>느리게</button><button class="btn on2" id="tr2">👁 입자<br>따라가기</button></div>
+  <div class="cvg2"><canvas id="c2g"></canvas></div>
   <div class="st"><div class="sv"><b>오른쪽 끝 온도</b><div class="bar"><i id="b2" style="--c:#ef4444"></i></div><span id="t2">20 ℃</span></div></div>
-  <div class="hint">💡 전도: 입자는 제자리에서 진동하며 이웃 입자에게 운동을 차례로 전달해요. 입자가 직접 이동하지 않아요.</div>
+  <div class="hint">💡 전도: 입자는 제자리에서 진동하며 이웃 입자에게 운동을 차례로 전달해요. 입자가 직접 이동하지 않아요. 떨림의 크기와 재질별 빠르기는 잘 보이도록 실제와 다른 비율로 나타냈어요.</div>
  </div></div>
 
 </div></section>
@@ -680,20 +683,50 @@ function sorterHTML(id,title,bins){return `<div class="card" id="${id}"><div cla
 const cv1=$('#c1'),N=40,RD=[['구리','🟠',.9],['철','⚪',.25],['유리','🔷',.012]];let rods=[],heat1=false,t1=0,ord=[],ok1=false;
 function init1(){rods=RD.map(()=>Array(N).fill(20));heat1=false;t1=0}
 function th(T){const k=Math.max(0,Math.min(1,(T-20)/180));const st=[[0,[30,64,175]],[.25,[56,189,248]],[.5,[34,197,94]],[.7,[250,204,21]],[.85,[249,115,22]],[1,[220,38,38]]];for(let i=1;i<st.length;i++)if(k<=st[i][0]){const a=st[i-1],b=st[i],f=(k-a[0])/(b[0]-a[0]);return'rgb('+a[1].map((v,j)=>Math.round(v+(b[1][j]-v)*f)).join(',')+')'}return'rgb(220,38,38)'}
-function step1(dt){if(!heat1)return;t1+=dt;const sub=10,h=dt/sub;for(let s=0;s<sub;s++)rods.forEach((r,k)=>{const D=RD[k][2]*60;r[0]=200;const nr=r.slice();for(let i=1;i<N;i++){const right=i<N-1?r[i+1]:r[i];nr[i]=r[i]+D*h*(r[i-1]-2*r[i]+right)-(r[i]-20)*.002*h*60}rods[k]=nr});
+function step1(dt){if(!heat1)return;t1+=dt;const sub=Math.max(10,Math.ceil(dt*54/.4)),h=dt/sub;for(let s=0;s<sub;s++)rods.forEach((r,k)=>{const D=RD[k][2]*60;r[0]=200;const nr=r.slice();for(let i=1;i<N;i++){const right=i<N-1?r[i+1]:r[i];nr[i]=r[i]+D*h*(r[i-1]-2*r[i]+right)-(r[i]-20)*.002*h*60}rods[k]=nr});
  rods.forEach((r,k)=>$('#mm'+k).textContent=Math.round(r[N/2])+' ℃')}
 function draw1(){const{g}=view(cv1,LW,LH);g.fillStyle='#0f172a';g.fillRect(0,0,LW,LH);rods.forEach((r,k)=>{const y=70+k*120,x0=150,w=560/N;for(let i=0;i<N;i++){g.fillStyle=th(r[i]);g.fillRect(x0+i*w,y,w+1,50)}g.strokeStyle='#e2e8f0';g.lineWidth=2;g.strokeRect(x0,y,560,50);g.fillStyle='#fff';g.font='900 26px sans-serif';g.textAlign='left';g.fillText(RD[k][1]+' '+RD[k][0],20,y+35);
   g.fillStyle='#fde047';g.beginPath();g.moveTo(x0+280,y-6);g.lineTo(x0+272,y-20);g.lineTo(x0+288,y-20);g.fill();g.font='900 20px sans-serif';g.textAlign='center';g.fillText(Math.round(r[N/2])+'℃',x0+280,y+80);if(heat1){g.font='40px serif';g.fillText('🔥',x0-20,y+50)}});
  for(let i=0;i<=10;i++){g.fillStyle=th(20+i*18);g.fillRect(730,60+(10-i)*30,40,30)}g.fillStyle='#fff';g.font='900 16px sans-serif';g.fillText('뜨거움',750,50);g.fillText('차가움',750,410);g.restore()}
 function rOrd(){$('#ord1').innerHTML='';RD.forEach((r,k)=>{const b=document.createElement('button');b.className='btn'+(ord.includes(k)?' on2':'');b.textContent=r[1]+' '+r[0];b.onclick=()=>{if(ord.includes(k)||ord.length>=3)return;ord.push(k);rOrd();sTap()};$('#ord1').appendChild(b)});$('#o1').textContent=ord.length?ord.map(k=>RD[k][0]).join(' > '):'-'}
-// ---- tab2
-const cv2=$('#c2'),NP=12,ROWS=4;let E2=Array(NP).fill(0),heat2=false,trk=false,base=[];
-function init2(){E2=Array(NP).fill(0);heat2=false;base=[];for(let r=0;r<ROWS;r++)for(let c=0;c<NP;c++)base.push({c,r,ph:Math.random()*6.3})}
-function step2(dt){if(heat2){E2[0]=1;const n=E2.slice();for(let i=1;i<NP;i++){const rr2=i<NP-1?E2[i+1]:E2[i];n[i]=E2[i]+dt*1.6*(E2[i-1]-2*E2[i]+rr2)}E2=n}const T=20+E2[NP-1]*130;$('#t2').textContent=Math.round(T)+' ℃';bar('b2',(T-20)/130*100);
- if(E2[NP-1]>.25&&!LAB._c2){LAB._c2=1;sOK();$('#s2').className='say ok';$('#s2').textContent='✅ 왼쪽 입자의 활발한 진동이 이웃 입자로 차례차례 전달되어 오른쪽 끝까지 뜨거워졌어요(전도). 입자는 자기 자리에 그대로 있어요!';hud();say('전도의 원리 이해 🎉',3000);confetti(['🔥','🔬'])}}
-function draw2(){const{g}=view(cv2,LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);const t=performance.now()/1000;g.fillStyle='#e2e8f0';rr(g,60,90,680,260,20);g.fill();
- base.forEach((p,i)=>{const e=E2[p.c],amp=2+e*13,sp=7+e*12,x=95+p.c*56+Math.sin(t*sp+p.ph)*amp,y=130+p.r*60+Math.cos(t*sp*1.2+p.ph*1.3)*amp;g.fillStyle=th(20+e*180);g.beginPath();g.arc(x,y,17,0,6.3);g.fill();if(trk&&i===NP*1+5){g.strokeStyle='#0f172a';g.lineWidth=4;g.beginPath();g.arc(x,y,24,0,6.3);g.stroke();g.strokeStyle='#94a3b8';g.setLineDash([4,4]);g.beginPath();g.arc(95+p.c*56,130+p.r*60,26,0,6.3);g.stroke();g.setLineDash([])}});
- if(heat2){g.font='54px serif';g.textAlign='center';g.fillText('🔥',40,260)}if(heat2)arrow(g,180,60,600,60,'#dc2626',8,'열 전달 방향');if(trk){g.fillStyle='#0f172a';g.font='900 22px sans-serif';g.textAlign='center';g.fillText('표시한 입자는 점선 원 안에서만 떨고 있어요',400,400)}g.restore()}
+// ---- tab2  /*HCD_FOURIER 열전도 방정식 + 이웃과 연결된 입자의 진동*/
+const cv2=$('#c2'),LH2=620,NR=6,NC=13,SPC=46,PR=14,PY0=140,PX0=172,TF=200;
+let heat2=false,trk=true,KC=1,TC=[],Q2=[],t2=0,hist2=[[0,20,20,20]],trail=[],fl2=0,warm=0,acc2=0,seen2=0;
+let _sp=null;const gau=()=>{if(_sp!==null){const v=_sp;_sp=null;return v}let u,v,s;do{u=Math.random()*2-1;v=Math.random()*2-1;s=u*u+v*v}while(s>=1||s===0);s=Math.sqrt(-2*Math.log(s)/s);_sp=v*s;return u*s};
+// 온도 → 진동 크기(표준편차²). 온도가 높을수록 에너지가 크고, 차이가 보이게 크게 나타냄
+const VAR=T=>4+Math.max(0,T-20)*.2,W02=60,KN=45,GAM=2.5,CAL=170,TI=2*NC+4;
+function init2(){TC=Array(NC).fill(20);Q2=[];for(let r=0;r<NR;r++)for(let c=0;c<NC;c++)Q2.push({r,c,x:gau()*2,y:gau()*2,vx:gau()*22,vy:gau()*22});heat2=false;t2=0;hist2=[[0,20,20,20]];trail=[];fl2=0;warm=0;seen2=0;for(let i=0;i<120;i++)shake(1/120);const b=$('#go2');if(b)b.textContent='🔥 가열'}
+// 열전도 : 이웃한 칸의 온도 차이에 비례해 열이 이동 (푸리에 법칙). 불꽃은 왼쪽 끝 칸만 데움
+function conduct(dt){const k=5*KC,n=Math.max(1,Math.ceil(dt*(k+4)/.2)),h=dt/n;for(let m=0;m<n;m++){const q=[];for(let c=0;c<NC-1;c++)q.push(k*(TC[c]-TC[c+1]));const inn=heat2?2.3*(TF-TC[0]):0;fl2=q[NC>>1];for(let c=0;c<NC;c++)TC[c]+=((c?q[c-1]:inn)-(c<NC-1?q[c]:0))*h}}
+// 입자의 진동 : 제자리로 되돌리는 힘 + 이웃과 연결된 힘 + 그 칸의 온도에 맞는 무작위 열운동
+function shake(h){for(const p of Q2){let fx=-W02*p.x,fy=-W02*p.y;const i=p.r*NC+p.c,nb=(j,dx,dy)=>{const q=Q2[j];fx+=KN*(q.x-p.x);fy+=KN*(q.y-p.y);const X=dx+q.x-p.x,Y=dy+q.y-p.y,d=Math.hypot(X,Y);if(d<2*PR&&d>.1){const f=420*(2*PR-d)/d;fx-=f*X;fy-=f*Y}};
+  if(p.c>0)nb(i-1,-SPC,0);if(p.c<NC-1)nb(i+1,SPC,0);if(p.r>0)nb(i-NC,0,-SPC);if(p.r<NR-1)nb(i+NC,0,SPC);p.fx=fx;p.fy=fy}
+ const e=1-GAM*h;for(const p of Q2){const s=Math.sqrt(2*GAM*CAL*VAR(TC[p.c])*h);p.vx=p.vx*e+p.fx*h+s*gau();p.vy=p.vy*e+p.fy*h+s*gau();p.x+=p.vx*h;p.y+=p.vy*h}}
+function step2(dt){const rt=dt/TS,mid=NC>>1;if(heat2||warm){warm=1;conduct(dt);t2+=dt;const L=hist2[hist2.length-1];if(t2<90&&t2-L[0]>.1)hist2.push([t2,TC[0],TC[mid],TC[NC-1]])}
+ if(mode===2){acc2=Math.min(.06,acc2+rt);while(acc2>=1/120){shake(1/120);acc2-=1/120}const p=Q2[TI];trail.push([p.x,p.y]);if(trail.length>70)trail.shift()}
+ const T=TC[NC-1];$('#t2').textContent=Math.round(T)+' ℃';bar('b2',(T-20)/(TF-20)*100);
+ if(!seen2&&heat2&&TC[mid]>40){seen2=1;if(!LAB._c2)$('#s2').textContent='➡ 떨림이 이웃 입자로 차례차례 전달되어 가운데까지 왔어요. 입자는 자리를 옮기지 않아요.'}
+ if(T>60&&!LAB._c2){LAB._c2=1;sOK();$('#s2').className='say ok';$('#s2').textContent='✅ 왼쪽 입자의 활발한 떨림이 이웃 입자로 차례차례 전달되어 오른쪽 끝까지 뜨거워졌어요(전도). 입자는 자기 자리에 그대로 있어요!';hud();say('전도의 원리 이해 🎉',3000);confetti(['🔥','🔬'])}}
+const FF='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+function txt(g,t,x,y,s,c,a,mw,hl){g.font='900 '+s+'px '+FF;const w=g.measureText(t).width;if(mw&&w>mw){s*=mw/w;g.font='900 '+s+'px '+FF}g.textAlign=a||'center';if(hl){g.lineJoin='round';g.lineWidth=s*.24;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+const thA=T=>th(T).match(/\d+/g).map(Number),tcl=(T,a)=>`rgba(${thA(T).join()},${a})`;
+const _ball={};function ball2(T){const k=Math.round(T/3);return _ball[k]||(_ball[k]=(()=>{const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g._raw=1;const[r,gg,b]=thA(k*3),q=g.createRadialGradient(25,22,3,36,36,35),m=(t,u)=>`rgb(${[r,gg,b].map(v=>Math.round(v+(t-v)*u)).join()})`;q.addColorStop(0,m(255,.8));q.addColorStop(.35,m(255,.18));q.addColorStop(.75,m(0,.05));q.addColorStop(1,m(0,.42));g.fillStyle=q;g.beginPath();g.arc(36,36,35,0,6.2832);g.fill();return c})())}
+function flame2(g,x,y,h){const t=performance.now()/1000;[[1,'rgba(249,115,22,.85)','rgba(253,186,116,.15)'],[.72,'rgba(250,204,21,.95)','rgba(253,224,71,.3)'],[.42,'rgba(255,255,255,.95)','rgba(147,197,253,.8)']].forEach(([k,a,b],i)=>{const H=h*k*(1+.05*Math.sin(t*9+i)),w=h*.23*k,s=Math.sin(t*6+i*1.3)*5*k,q=g.createLinearGradient(0,y,0,y-H);q.addColorStop(0,b);q.addColorStop(.35,a);q.addColorStop(1,b);g.fillStyle=q;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-w*1.5,y-H*.12,x-w*1.1,y-H*.55,x+s,y-H);g.bezierCurveTo(x+w*1.1,y-H*.55,x+w*1.5,y-H*.12,x,y);g.fill()})}
+function draw2(){const{g,sc}=view(cv2,LW,LH2),z=sc<.62?1.3:1,X=c=>PX0+c*SPC;g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH2);g._raw=1;
+ const x0=PX0-SPC/2-6,w=NC*SPC+12,y0=PY0-SPC/2-6,h=NR*SPC+12;let q=g.createLinearGradient(X(0),0,X(NC-1),0);TC.forEach((T,i)=>q.addColorStop(i/(NC-1),tcl(T,.2)));g.fillStyle='#fff';rr(g,x0,y0,w,h,16);g.fill();g.fillStyle=q;g.fill();g.strokeStyle='#475569';g.lineWidth=4;g.stroke();
+ // 버너
+ q=g.createLinearGradient(40,0,100,0);q.addColorStop(0,'#475569');q.addColorStop(.4,'#e2e8f0');q.addColorStop(1,'#334155');g.fillStyle=q;rr(g,54,318,32,84,5);g.fill();rr(g,28,392,84,18,8);g.fill();g.fillStyle='#1e293b';rr(g,50,312,40,12,4);g.fill();if(heat2){g.save();g.translate(70,314);g.rotate(.17);flame2(g,0,0,190);g.restore()}
+ const pos=p=>[X(p.c)+p.x,PY0+p.r*SPC+p.y];g.strokeStyle='rgba(71,85,105,.32)';g.lineWidth=2.5;g.beginPath();for(const p of Q2){const[x,y]=pos(p),i=p.r*NC+p.c;if(p.c<NC-1){const a=pos(Q2[i+1]);g.moveTo(x,y);g.lineTo(a[0],a[1])}if(p.r<NR-1){const a=pos(Q2[i+NC]);g.moveTo(x,y);g.lineTo(a[0],a[1])}}g.stroke();
+ for(const p of Q2){const[x,y]=pos(p);g.drawImage(ball2(TC[p.c]),x-PR,y-PR,2*PR,2*PR)}
+ if(trk){const p=Q2[TI],x=X(p.c),y=PY0+p.r*SPC;g.strokeStyle='#0f172a';g.lineWidth=2.6;g.lineJoin='round';g.beginPath();trail.forEach((a,i)=>i?g.lineTo(x+a[0],y+a[1]):g.moveTo(x+a[0],y+a[1]));g.stroke();g.setLineDash([6,5]);g.lineWidth=3;g.beginPath();g.arc(x,y,31,0,6.3);g.stroke();g.setLineDash([])}
+ const f=fl2/KC;if((heat2||warm)&&f>2.5){const W=clamp(5+f*.1,5,18),L=90+W*7;arrow(g,450-L,62,450+L,62,'#dc2626',W);txt(g,'열의 이동 방향',450,38-W*.2,26*z,'#b91c1c','center',0,1)}else txt(g,trk?'점선 원 안의 입자를 따라가 보세요':'막대 속 입자를 확대한 모습',450,62,27*z,'#334155','center',0,1);
+ // 위치에 따른 온도
+ const gy=600,gh=126,py=y0+h+20,Y=T=>gy-T/210*gh;g.fillStyle='#fff';rr(g,24,py,752,LH2-py-6,14);g.fill();g.strokeStyle='#cbd5e1';g.lineWidth=2;g.stroke();TC.forEach((T,c)=>{g.fillStyle=th(T);g.fillRect(X(c)-SPC/2+3,Y(T),SPC-6,gy-Y(T))});
+ [[0,Math.round(TC[0])],[NC>>1,Math.round(TC[NC>>1])],[NC-1,Math.round(TC[NC-1])]].forEach(([c,T])=>txt(g,T+'℃',c?X(c):X(0)-20,Math.max(py+28*z,Y(T)-8),25*z,'#0f172a',c?'center':'left',0,1));txt(g,'위치에',84,py+58,24*z,'#334155','center',108);txt(g,'따른 온도',84,py+90,24*z,'#334155','center',108);
+ g._raw=0;g.restore();drawG2()}
+function drawG2(){const W=640,H=330,{g,sc}=view($('#c2g'),W,H),z=sc<.62?1.3:1;g._raw=1;g.fillStyle='#fff';g.fillRect(-600,-600,2600,2400);const x0=68,y0=286,w=552,h=232,L=hist2[hist2.length-1],tm=Math.max(20,L[0]),X=t=>x0+t/tm*w,Y=T=>y0-T/200*h;
+ for(let T=0;T<=200;T+=50){g.strokeStyle='#e2e8f0';g.lineWidth=1.5;g.beginPath();g.moveTo(x0,Y(T));g.lineTo(x0+w,Y(T));g.stroke();txt(g,T,x0-8,Y(T)+8,22*z,'#334155','right')}g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(x0,y0-h-6);g.lineTo(x0,y0);g.lineTo(x0+w,y0);g.stroke();txt(g,'온도(℃)',6,28,22*z,'#334155','left');txt(g,'시간 →',x0+w,y0+34,22*z,'#334155','right');
+ [['왼쪽','#dc2626'],['가운데','#d97706'],['오른쪽','#2563eb']].forEach(([n,c],k)=>{txt(g,n,x0+w-(2-k)*96*z,28,22*z,c,'right');g.strokeStyle=c;g.lineWidth=6;g.lineJoin='round';g.beginPath();hist2.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[k+1])):g.moveTo(X(p[0]),Y(p[k+1])));g.stroke();g.fillStyle=c;g.beginPath();g.arc(X(L[0]),Y(L[k+1]),8,0,6.3);g.fill()});g._raw=0;g.restore()}
 // ---- tab3
 const IT=[['🍳 프라이팬 바닥(금속)',1,'금속은 열을 잘 전달해 음식이 빨리 익어요.'],['🥄 냄비 손잡이(플라스틱·나무)',0,'열이 잘 전달되지 않아 손이 뜨겁지 않아요.'],['🧤 오븐 장갑',0,'천과 솜은 전도가 잘 안 돼 손을 보호해요.'],['❄ 아이스크림 녹이는 구리 숟가락',1,'구리는 손의 열을 잘 전달해 아이스크림을 쉽게 떠요.'],['🏠 집 벽 속 스타이로폼',0,'단열재로 열이 잘 전달되지 않게 해요.'],['🔥 금속 석쇠',1,'열을 고기에 잘 전달해요.'],['☕ 머그컵 손잡이(도자기)',0,'열이 잘 전달되지 않아 잡기 편해요.'],['🌡 다리미 바닥(금속)',1,'열을 옷에 빨리 전달해요.']];
 let sel3=-1,ok3=[];
@@ -709,12 +742,12 @@ const LAB={key:'hcond',
  {q:'같은 온도의 철과 나무를 만지면 철이 더 차갑게 느껴지는 까닭은?',o:['철이 손의 열을 더 빨리 전도해 가져가서','철의 온도가 더 낮아서','나무가 열을 내서'],a:0,e:'온도는 같지만 철이 열을 더 빨리 빼앗아요.'},
  {q:'전도가 가장 잘 일어나는 상태는?',o:['고체','기체','진공'],a:0,e:'입자가 촘촘한 고체에서 전도가 잘 일어나요.'}],
  segs:()=>[['열화상 비교',ok1],['입자 전도',!!LAB._c2],['생활 속 전도',ok3.every(x=>x)]],
- reset(){init1();ord=[];ok1=false;rOrd();RD.forEach((r,k)=>$('#mm'+k).textContent='20 ℃');$('#go1').textContent='🔥 가열 시작';LAB._c2=0;init2();trk=false;sel3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='[가열 시작]을 누르고 열이 어느 막대에서 가장 빨리 전달되는지 관찰하세요.';$('#s2').textContent='불꽃을 켜고 입자의 떨림이 어떻게 퍼지는지 관찰하세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
+ reset(){init1();ord=[];ok1=false;rOrd();RD.forEach((r,k)=>$('#mm'+k).textContent='20 ℃');$('#go1').textContent='🔥 가열 시작';LAB._c2=0;init2();sel3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='[가열 시작]을 누르고 열이 어느 막대에서 가장 빨리 전달되는지 관찰하세요.';$('#s2').textContent='불꽃을 켜고 입자의 떨림이 어떻게 퍼지는지 관찰하세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
  init(){$('#go1').onclick=()=>{heat1=!heat1;$('#go1').textContent=heat1?'⏸ 가열 멈춤':'🔥 가열 계속';sTap()};$('#rs1').onclick=()=>{init1();$('#go1').textContent='🔥 가열 시작';RD.forEach((r,k)=>$('#mm'+k).textContent='20 ℃')};
   $('#cl1').onclick=()=>{ord=[];rOrd()};$('#ck1').onclick=()=>{if(ord.length<3){say('세 막대를 모두 골라요',1500);return}if(t1<3){say('먼저 가열하며 관찰해요',1600);return}if(ord.join()==='0,1,2'){ok1=true;sOK();$('#s1').className='say ok';$('#s1').textContent='⭕ 정답! 구리 > 철 > 유리 순으로 열이 빨리 전도돼요. 물질마다 전도되는 정도가 달라요.';hud();say('열화상 탐구 완료 🎉',3000);confetti(['📷','🔥'])}else{sNO();$('#s1').className='say bad';$('#s1').textContent='❌ 가운데 온도(노란 표시)를 다시 비교해 보세요.'}};
-  $('#go2').onclick=()=>{heat2=true;sTap();$('#s2').className='say';$('#s2').textContent='🔥 가열 중... 왼쪽 입자부터 떨림이 커져요.'};$('#rs2').onclick=()=>{init2();sTap()};$('#tr2').onclick=()=>{trk=!trk;sTap()}},
+  $('#go2').onclick=()=>{heat2=!heat2;$('#go2').textContent=heat2?'⏸ 불 끄기':'🔥 가열';sTap();$('#s2').className='say';$('#s2').textContent=heat2?'🔥 가열 중... 불꽃에 닿은 왼쪽 입자부터 떨림이 커져요.':'불을 꺼도 뜨거운 쪽에서 차가운 쪽으로 열이 계속 이동해, 막대 전체의 온도가 고르게 돼요.'};$$('#mt2 [data-k]').forEach(b=>b.onclick=()=>{KC=+b.dataset.k;$$('#mt2 [data-k]').forEach(x=>x.classList.toggle('on2',x===b));init2();$('#s2').className='say';$('#s2').textContent='[가열]을 눌러 재질에 따라 열이 퍼지는 빠르기를 비교하세요.';sTap()});$('#rs2').onclick=()=>{init2();sTap()};$('#tr2').onclick=()=>{trk=!trk;$('#tr2').classList.toggle('on2',trk);sTap()}},
  frame(dt){dt*=TS;step1(dt);step2(dt);if(mode===1)draw1();else if(mode===2)draw2()},
- auto(){$('#go1').click();for(let i=0;i<200;i++)step1(.05);ord=[0,1,2];$('#ck1').click();$('#go2').click();for(let i=0;i<600&&!LAB._c2;i++)step2(.05);IT.forEach((x,i)=>{sel3=i;document.querySelectorAll('.bin')[x[1]?0:1].click()});hud();return{ok1,c2:LAB._c2,m:RD.map((r,k)=>$('#mm'+k).textContent)}}};
+ auto(){$('#go1').click();for(let i=0;i<200;i++)step1(.05);ord=[0,1,2];$('#ck1').click();$('#go2').click();for(let i=0;i<4000&&!LAB._c2;i++)step2(.05);IT.forEach((x,i)=>{sel3=i;document.querySelectorAll('.bin')[x[1]?0:1].click()});hud();return{ok1,c2:LAB._c2,m:RD.map((r,k)=>$('#mm'+k).textContent)}}};
 
 boot();
 </script><style id="rsp1017">
