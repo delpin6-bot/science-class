@@ -536,6 +536,10 @@ const go=()=>{if(!Object.keys(FL).length)return;scan(document.body);let q=new Se
 return G})();
 </script>
 <!-- /RXGFX_1222A -->
+<style>/*FDYN_CSS*/#m1 .wrap,#m2 .wrap,#m3 .wrap{max-width:1800px}#c1,#c2{height:clamp(420px,72vh,980px)!important}#c1~.tg,#c2~.tg{display:none!important}main .pres .btn{min-height:56px;line-height:1.2}main .sl{flex-wrap:nowrap}main .sl label{min-width:0;flex:0 0 auto}main .sl input{flex:1 1 60px;min-width:0;width:auto}main .sl output{min-width:0;flex:0 0 auto}
+.vsb{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:10px}.vsc{border:3px solid #fda4af;background:#fff1f2;border-radius:14px;padding:8px 10px;min-width:0}.vsc.sc{border-color:#94a3b8;background:#f8fafc}.vsc h4{margin:0 0 4px;font-size:clamp(16px,1.35vw,26px);color:#9f1239;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vsc.sc h4{color:#334155}.vsc h4 small{font-size:.78em;font-weight:800;color:#475569}
+.va{width:26px;height:16px;background:#be123c;clip-path:polygon(0 30%,58% 30%,58% 0,100% 50%,58% 100%,58% 70%,0 70%)}.vd{width:14px;height:14px;border-radius:50%;background:#475569}.vsc p{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1.5px solid rgba(100,116,139,.22);font-size:clamp(15px,1.25vw,24px);font-weight:800;line-height:1.3}.vsc p span{flex:1 1 auto;color:#1e293b}.vsc p b{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}.vsc p i{width:22px;height:14px;background:currentColor;display:inline-block;clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}.vsc p em{font-style:normal;color:#475569;font-size:.88em;white-space:nowrap}
+@media (max-width:980px){.mode .two7{grid-template-columns:minmax(0,1fr)}#c1,#c2{height:auto!important;aspect-ratio:800/650}}body.ph #c1,body.ph #c2{height:auto!important;aspect-ratio:800/650}@media (max-width:480px){.vsb{grid-template-columns:1fr}}</style>
 </head><body>
 <header>
   <h1>🛷 마찰력: 정지·운동·요인</h1>
@@ -561,9 +565,11 @@ return G})();
  <div class="card"><div class="ct">🎛 조작 패널</div>
   <div class="pres"><button class="btn on2" data-m="0">🪵 나무</button><button class="btn" data-m="1">🧱 사포</button><button class="btn" data-m="2">🧊 얼음</button></div>
   <div class="sl" style="margin-top:8px"><label>👉 당기는 힘</label><input type="range" class="rg" id="r1" min="0" max="10" step=".1" value="0"><output id="r1o"></output></div>
-  <div class="pres"><button class="btn" id="z1">↺ 힘 0으로</button></div>
+  <div class="pres"><button class="btn big" id="rp1">📈 힘을 서서히 키우기</button><button class="btn" id="z1">↺ 힘 0으로</button></div>
   <div class="st"><div class="sv"><b>🛑 마찰력</b><span id="f1">0 N</span></div><div class="sv"><b>상태</b><span id="m1s">정지</span></div></div>
   <div class="tw" style="margin-top:8px"><table class="tbl"><thead><tr><th>바닥</th><th>최대 정지마찰력</th><th>운동마찰력</th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="vsb" id="vs1"></div>
+  <div class="hint">💡 정지해 있을 때 마찰력은 당기는 힘과 크기가 같아요. 상자의 질량은 1 kg이에요.</div>
  </div></div>
 
 </div></section>
@@ -579,6 +585,8 @@ return G})();
   <div class="pres" style="margin-top:8px"><button class="btn big" id="ms2">📏 측정</button></div>
   <div class="tw" style="margin-top:8px"><table class="tbl"><thead><tr><th>바닥</th><th>추</th><th>면</th><th>마찰력</th></tr></thead><tbody id="tb2"></tbody></table></div>
   <div class="sv" style="margin-top:8px"><b>비교한 요인</b><span id="fl2">☐ 거칠기 ☐ 무게 ☐ 접촉면</span></div>
+  <div class="vsb" id="vs2"></div>
+  <div class="hint">💡 처음에 뾰족하게 커진 값이 최대 정지마찰력, 그 뒤 일정한 값이 운동마찰력이에요. 표에는 운동마찰력을 기록해요.</div>
  </div></div>
 
 </div></section>
@@ -653,28 +661,79 @@ function box(g,x,y,w,h,c,e){g.fillStyle=c||'#fbbf24';g.strokeStyle='#92400e';g.l
 document.querySelectorAll('.tsb').forEach(b=>b.onclick=()=>{TS=TS===1?3:1;document.querySelectorAll('.tsb').forEach(x=>{x.textContent='⏩ 빠르게 ×'+TS;x.classList.toggle('on2',TS>1)})});
 function setv(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input'))}
 function mc(el,qs,onAll,sayEl){/* 객관식 진행: el=컨테이너 id */}
+/*FDYN 운동 방정식(힘 → 가속도 → 속도 → 위치)을 아주 짧은 시간 간격으로 풀어 움직이는 공통 엔진*/
+const HS=400,HF=650,FF='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+const CG='#dc2626',CE='#15803d',CR='#c2410c',CB='#2563eb',CV='#0e7490',CN='#7c3aed',CH='#be185d';
+// 4차 룽게-쿠타 : y = 상태, f(y) = 변화율
+function rk4(y,f,h){const n=y.length,a=f(y),t=(k,s)=>y.map((v,i)=>v+k[i]*s),b=f(t(a,h/2)),c=f(t(b,h/2)),d=f(t(c,h));for(let i=0;i<n;i++)y[i]+=h/6*(a[i]+2*b[i]+2*c[i]+d[i]);return y}
+function sim(dt,h,fn){let n=Math.max(1,Math.ceil(dt/h-1e-9)),k=dt/n;while(n--)if(fn(k)===false)break}
+function Rec(m){const r={t:0,a:[],m:m||12,add(dt,...v){r.t+=dt;const L=r.a[r.a.length-1];if(!L||r.t-L[0]>.03)r.a.push([r.t,...v]);while(r.a.length&&r.t-r.a[0][0]>r.m+.5)r.a.shift()},clr(){r.t=0;r.a=[]},s(i){return r.a.map(q=>[q[0],q[i]])},t0(){return Math.max(0,r.t-r.m)}};return r}
+const hyp=Math.hypot,fx=(v,n)=>{const s=(+v).toFixed(n==null?1:n);return /^-0(\.0+)?$/.test(s)?s.slice(1):s};
+function txt(g,t,x,y,s,c,a,mw,hl){g.font='900 '+s+'px '+FF;const w=g.measureText(t).width;if(mw&&w>mw){s*=mw/w;g.font='900 '+s+'px '+FF}g.textAlign=a||'center';g.textBaseline='alphabetic';if(hl){g.lineJoin='round';g.lineWidth=s*.26;g.strokeStyle='rgba(255,255,255,.96)';g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+const ln=(g,x0,y0,x1,y1,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
+function pnl(g,x,y,w,h,c,b){g.fillStyle=c||'#fff';rr(g,x,y,w,h,12);g.fill();g.strokeStyle=b||'#cbd5e1';g.lineWidth=2;g.stroke()}
+function emo(g,e,x,y,s,r,sx,sy){g.save();g.translate(x,y);if(r)g.rotate(r);if(sx)g.scale(sx,sy);const q=g._raw;g._raw=0;g.font=s+'px serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#000';g.fillText(e,0,s*.36);g._raw=q;g.restore()}
+// 벡터 화살표 : 힘 = 속이 찬 화살표(시작점에 작용점), 속도 = 속이 빈 화살표
+function vec(g,x,y,vx,vy,c,lab,o){o=o||{};const L=hyp(vx,vy);if(L<2)return;const a=Math.atan2(vy,vx),w=Math.min(o.w||13,L*.5),H=Math.min(30,L*.62),W=w*1.35;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-w/2);g.lineTo(L-H,-w/2);g.lineTo(L-H,-W);g.lineTo(L,0);g.lineTo(L-H,W);g.lineTo(L-H,w/2);g.lineTo(0,w/2);g.closePath();g.lineJoin='round';if(o.v){g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=8;g.stroke();g.fillStyle='#ecfeff';g.fill();g.strokeStyle=c;g.lineWidth=3.5;g.stroke()}else{g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=5;g.stroke();g.fillStyle=c;g.fill()}g.restore();if(!o.v&&!o.nd){g.fillStyle='#0f172a';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(x,y,6.5,0,6.3);g.fill();g.stroke()}
+ if(lab){const z=o.z||1,s=24*z,ux=vx/L,uy=vy/L;let al='center',lx=x+vx+ux*14,ly=y+vy+uy*14+8;if(Math.abs(ux)>.5){al=ux>0?'left':'right'}else ly=y+vy+(uy>0?30*z:-14);if(o.dx)lx+=o.dx;if(o.dy)ly+=o.dy;if(o.al)al=o.al;g.font='900 '+s+'px '+FF;const w2=g.measureText(lab).width,lo=al==='left'?lx:al==='right'?lx-w2:lx-w2/2;lx+=Math.max(0,8-lo)-Math.max(0,lo+w2-792);txt(g,lab,lx,ly,s,c,al,0,1)}}
+// 장면 + 그래프 줄
+function stage(id,draw,graphs){const cv=$(id),ph=cv.clientWidth<560,n=graphs(1).length,H=ph?HS+n*248:HF;if(cv._H!==H||cv._p!==ph){cv._H=H;cv._p=ph;if(ph)cv.style.setProperty('aspect-ratio','800/'+H,'important');else cv.style.removeProperty('aspect-ratio')}const{g,sc}=view(cv,LW,H),z=sc<.62?1.28:1;g._raw=1;g.fillStyle='#f8fafc';g.fillRect(-900,-600,2600,2800);g.save();g.beginPath();g.rect(0,0,LW,HS);g.clip();draw(g,z);g.restore();const G=graphs(z),w=(LW-8*(n-1))/n;G.forEach((o,i)=>ph?plot(g,0,HS+6+i*248,LW,242,o,z):plot(g,i*(w+8),HS+8,w,HF-HS-10,o,z));g._raw=0;g.restore()}
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+/* o : t 이름, k 'v'|'s'(벡터·스칼라), S [{p,c,w,d}], x0,x1, y0,y1, xl 가로축, dir [+쪽,-쪽], pt [[x,y,c]], hl [[y,c,글]], vl x */
+function plot(g,x,y,w,h,o,z){pnl(g,x,y,w,h);const f=21*z,L=x+(o.lw||46)*z+(z>1?4:0),R=x+w-16,T=y+54*z,B=y+h-32*z,y0=o.y0,y1=o.y1,x0=o.x0||0,x1=o.x1,X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-(v-y0)/(y1-y0)*(B-T);
+ // 제목 : 벡터는 화살표, 스칼라는 점
+ const ic=x+14;if(o.k){g.fillStyle=o.k==='v'?'#be123c':'#475569';if(o.k==='v'){g.beginPath();g.moveTo(ic,y+20*z);g.lineTo(ic+13,y+20*z);g.lineTo(ic+13,y+14*z);g.lineTo(ic+24,y+23*z);g.lineTo(ic+13,y+32*z);g.lineTo(ic+13,y+26*z);g.lineTo(ic,y+26*z);g.fill()}else{g.beginPath();g.arc(ic+9,y+23*z,7,0,6.3);g.fill()}}txt(g,o.t,ic+(o.k?30:0),y+31*z,23*z,'#0f172a','left',w-(o.k?56:26));
+ const st=nice((y1-y0)/4),sx=nice((x1-x0)/(w>380?5:3));g.save();for(let v=Math.ceil(y0/st-1e-6)*st;v<=y1+st*1e-6;v+=st){ln(g,L,Y(v),R,Y(v),Math.abs(v)<st*1e-6?'#64748b':'#e2e8f0',Math.abs(v)<st*1e-6?2.5:1.5);txt(g,Math.abs(v)<st*1e-6?0:+v.toFixed(3),L-6,Y(v)+7,f,'#334155','right',L-x-8)}
+ const xw=o.xl===undefined?'시간(초)':o.xl;g.font='900 '+f+'px '+FF;const xlw=g.measureText(xw).width;for(let v=Math.ceil(x0/sx-1e-6)*sx;v<=x1+1e-6;v+=sx){ln(g,X(v),T,X(v),B,'#eef2f7',1.5);if(X(v)<R-xlw-16)txt(g,+v.toFixed(3),X(v),B+24*z,f,'#475569')}txt(g,xw,R+6,B+24*z,f,'#334155','right');
+ ln(g,L,T-6,L,B,'#0f172a',3);if(y0>=0)ln(g,L,B,R,B,'#0f172a',3);
+ g.beginPath();g.rect(L-2,T-8,R-L+12,B-T+14);g.clip();(o.hl||[]).forEach(q=>{ln(g,L,Y(q[0]),R,Y(q[0]),q[1],2.5,[8,6]);if(q[2])txt(g,q[2],R-2,Y(q[0])+(q[3]?19*z:-7),20*z,q[1],'right',R-L-20,1)});if(o.vl!=null)ln(g,X(o.vl),T,X(o.vl),B,'#7c3aed',2.5,[6,5]);
+ (o.S||[]).forEach(s=>{if(s.p.length<1)return;g.strokeStyle=s.c;g.lineWidth=s.w||4.5;g.lineJoin='round';g.setLineDash(s.d||[]);g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([]);if(!s.nd){const q=s.p[s.p.length-1];g.fillStyle=s.c;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X(q[0]),Y(q[1]),7,0,6.3);g.fill();g.stroke()}});
+ (o.bars||[]).forEach((q,i)=>{const cx=X(i+1),W=(R-L)/8.2,H=B-Y(q[0]);g.fillStyle=q[1];g.fillRect(cx-W/2,B-H,W,H);g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(cx-W/2,B-H,W,H);txt(g,q[0].toFixed(1),cx,B-H-6,20*z,'#0f172a','center',0,1);if(H>32*z)txt(g,q[2],cx,B-9,19*z,'#fff','center',W-4)});
+ (o.pt||[]).forEach(q=>{g.fillStyle=q[2];g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(X(q[0]),Y(q[1]),q[3]||8,0,6.3);g.fill();g.stroke()});
+ if(o.dir){txt(g,'＋'+o.dir[0],L+8,T+13*z,19*z,'#9f1239','left',(R-L)*.55,1);txt(g,'－'+o.dir[1],L+8,B-6,19*z,'#9f1239','left',(R-L)*.55,1)}
+ if(o.lg){let q=R-4;o.lg.slice().reverse().forEach(l=>{g.font='900 '+20*z+'px '+FF;const m=g.measureText(l[0]).width;txt(g,l[0],q,T+13*z,20*z,l[1],'right',0,1);q-=m+12})}g.restore()}
+// 벡터량·스칼라량 표시판
+const DN8=['오른쪽','오른쪽 위','위쪽','왼쪽 위','왼쪽','왼쪽 아래','아래쪽','오른쪽 아래'],dirn=(x,y)=>DN8[(Math.round(Math.atan2(-y,x)/(Math.PI/4))+8)%8];
+function vsb(id,V,S){const el=$(id),t=performance.now();if(!el||t-(el._t||0)<110)return;el._t=t;const h='<div class="vsc"><h4><b class="va"></b>벡터량 <small>크기 + 방향</small></h4>'+V.map(([n,x,y,u,c,d,dn])=>{const m=hyp(x,y),z=m<.5*Math.pow(10,-(d==null?1:d));return`<p><span>${n}</span><b style="color:${c}">${z?'':`<i style="transform:rotate(${(Math.atan2(y,x)*180/Math.PI).toFixed(0)}deg)"></i>`}${fx(m,d)} ${u}</b><em>${z?'방향 없음':dn||dirn(x,y)}</em></p>`}).join('')+'</div><div class="vsc sc"><h4><b class="vd"></b>스칼라량 <small>크기만</small></h4>'+S.map(([n,v])=>`<p><span>${n}</span><b>${v}</b></p>`).join('')+'</div>';if(el._h!==h){el._h=h;el.innerHTML=h}}
+// 배경
+function sky(g,y){const q=g.createLinearGradient(0,0,0,y);q.addColorStop(0,'#dbeafe');q.addColorStop(1,'#f8fafc');g.fillStyle=q;g.fillRect(0,0,LW,y)}
+function ground(g,y,x,px,o){o=o||{};const q=g.createLinearGradient(0,y,0,HS);q.addColorStop(0,o.a||'#a8a29e');q.addColorStop(1,o.b||'#78716c');g.fillStyle=q;g.fillRect(0,y,LW,HS-y);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,y,LW,3);const c=400,i0=Math.floor((x-c/px)/1),i1=Math.ceil((x+c/px)/1),st=px<66?2:1;for(let i=i0;i<=i1;i++){const X=c+(i-x)*px;ln(g,X,y,X,y+(i%st?10:18),'#fff',3);if(i%st===0)txt(g,i+' m',X,y+(o.ty||42),22*(o.z||1),'#fff')}}
+function spr(g,x,y0,y1,n,w,c){const L=y1-y0,s=12;g.lineCap='round';g.lineJoin='round';for(const[k,lw]of[[c||'#475569',6],['rgba(255,255,255,.65)',1.8]]){g.strokeStyle=k;g.lineWidth=lw;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+s);for(let i=0;i<=n*12;i++){const u=i/(n*12);g.lineTo(x+Math.sin(u*n*6.2832)*w,y0+s+(L-2*s)*u-Math.cos(u*n*6.2832)*2.5+2.5)}g.lineTo(x,y1);g.stroke()}g.lineCap='butt'}
+function wt(g,x,y,w,h,t,z,c){const q=g.createLinearGradient(x-w/2,0,x+w/2,0);(c||['#64748b','#e2e8f0','#94a3b8','#475569']).forEach((k,i)=>q.addColorStop([0,.3,.6,1][i],k));g.fillStyle=q;rr(g,x-w/2,y,w,h,5);g.fill();g.strokeStyle='#334155';g.lineWidth=2;g.stroke();if(t)txt(g,t,x,y+h/2+(z||18)*.36,z||18,'#0f172a','center',w-6)}
+function crate(g,x,y,w,h,a){g.save();g.translate(x,y);if(a)g.rotate(a);g.beginPath();RG.d(g,'crate',-w/2,-h/2,w,h);g.restore()}
+function water(g,x,y,w,h,c,f){g.fillStyle=c;g.globalAlpha=f||.42;g.fillRect(x,y,w,h);g.globalAlpha=1;ln(g,x,y,x+w,y,'rgba(255,255,255,.9)',3)}
+function beaker(g,x,y,w,h){g.strokeStyle='#64748b';g.lineWidth=7;g.lineJoin='round';g.beginPath();g.moveTo(x-10,y-8);g.lineTo(x,y);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.lineTo(x+w,y);g.lineTo(x+w+10,y-8);g.stroke();ln(g,x+14,y+16,x+14,y+h-16,'rgba(255,255,255,.75)',6)}
+
 
 const SF=[['나무','🪵',.5,.4,'#d6a56b'],['사포','🧱',.8,.65,'#b45309'],['얼음','🧊',.15,.1,'#bae6fd']];
-let sf=0,F=0,bx=0,bv=0,fr=0,slid=false,meas=[0,0,0],pts=[],fsd=0;const MASS=1,N=9.8;
-function step1(dt){const s=SF[sf],fs=s[2]*N,fk=s[3]*N;let a=0;
- if(bv<.01&&F<=fs){bv=0;fr=F;fsd=Math.max(fsd,F)}else{if(bv<.01&&F>fs){if(!meas[sf]){meas[sf]=1;rtb();sOK();$('#s1').className='say ok';$('#s1').innerHTML='✅ '+F.toFixed(1)+' N에서 움직이기 시작! 이때가 최대 정지마찰력('+fs.toFixed(1)+' N). 움직이면 운동마찰력('+fk.toFixed(1)+' N)이 더 작아요.';hud();if(meas.every(x=>x)&&!LAB._c1){LAB._c1=1;say('3가지 바닥 측정 완료 🎉',3200);confetti(['🛷','✨'])}}}
-  fr=fk;a=(F-fk)/MASS;bv=Math.max(0,bv+a*dt);if(bv<.01&&F<=fk*1.0){bv=0}}
- bx+=bv*dt*40;if(bx>330)bx=-330;$('#f1').textContent=fr.toFixed(1)+' N';$('#m1s').textContent=bv>.01?'미끄러짐(운동마찰)':'정지(정지마찰)';
- if(pts.length===0||Math.abs(pts[pts.length-1][0]-F)>.05)pts.push([F,fr]);if(pts.length>300)pts.shift()}
+let sf=0,F=0,Q1=[0,0],bv=0,fr=0,meas=[0,0,0],pts=[],rc1=Rec(8),ramp=0;const MASS=1,N=9.8;
+// 정지 마찰 : 당기는 힘과 같은 크기로 버팀(최대 정지 마찰력까지) → 넘으면 운동 마찰력, 가속도 = (당기는 힘 − 마찰력) ÷ 질량
+function step1(dt){const s=SF[sf],fs=s[2]*N,fk=s[3]*N;if(ramp){F=Math.min(10,F+dt*1.1);$('#r1').value=F;$('#r1o').textContent=F.toFixed(1)+' N';if(bv>.5||F>=10){ramp=0;$('#rp1').classList.remove('on2')}}
+ sim(dt,.004,h=>{if(Q1[1]<=1e-6&&F<=fs){Q1[1]=0;fr=F}else{if(Q1[1]<=1e-6&&!meas[sf]){meas[sf]=1;rtb();sOK();$('#s1').className='say ok';$('#s1').innerHTML='✅ '+F.toFixed(1)+' N에서 움직이기 시작! 이때가 최대 정지마찰력('+fs.toFixed(1)+' N). 움직이면 운동마찰력('+fk.toFixed(1)+' N)이 더 작아요.';hud();if(meas.every(x=>x)&&!LAB._c1){LAB._c1=1;say('3가지 바닥 측정 완료 🎉',3200);confetti(['🛷','✨'])}}
+   fr=fk;rk4(Q1,y=>[y[1],(F-fk)/MASS],h);if(Q1[1]<=0)Q1[1]=0;if(Q1[1]>12)Q1[1]=12}rc1.add(h,F,fr,Q1[1])});bv=Q1[1];
+ $('#f1').textContent=fr.toFixed(1)+' N';$('#m1s').textContent=bv>.01?'미끄러짐(운동마찰)':'정지(정지마찰)';if(!pts.length||Math.abs(pts[pts.length-1][0]-F)>.04||Math.abs(pts[pts.length-1][1]-fr)>.2)pts.push([F,fr]);if(pts.length>400)pts.shift()}
 function rtb(){$('#tb1').innerHTML=SF.map((s,i)=>`<tr><td>${s[1]} ${s[0]}</td><td>${meas[i]?(s[2]*N).toFixed(1)+' N':'-'}</td><td>${meas[i]?(s[3]*N).toFixed(1)+' N':'-'}</td></tr>`).join('')}
-function draw1(){const{g}=view($('#c1'),LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);const s=SF[sf];if(sf===2){g.fillStyle=s[4];g.fillRect(0,170,LW,26)}else RG.d(g,'floor',0,170,800,26,sf?'soil':'wood');g.fillStyle='#0f172a';g.fillRect(0,0,0,0);
- const x=330+bx;box(g,x,105,100,65,'#fbbf24','📦');g.strokeStyle='#92400e';g.lineWidth=5;g.beginPath();g.moveTo(x+100,137);g.lineTo(x+150+F*5,137);g.stroke();g.font='34px serif';g.textAlign='left';RG.d(g,'per',x+168+F*5,170,108,{tilt:.1+F*.02,arm:[[-20,-18,-30,-20],[-12,-20,-28,-22]]});
- arrow(g,x+100,125,x+100+F*20,125,'#2563eb',10,F.toFixed(1)+' N');if(fr>.05)arrow(g,x,160,x-fr*20,160,'#dc2626',10,'마찰 '+fr.toFixed(1)+' N');
- const X0=70,Y0=410,sx=60,sy=17;g.strokeStyle='#334155';g.lineWidth=4;g.beginPath();g.moveTo(X0,215);g.lineTo(X0,Y0);g.lineTo(700,Y0);g.stroke();g.font='900 17px sans-serif';g.fillStyle='#0f172a';g.textAlign='center';for(let v=0;v<=10;v+=2)g.fillText(v,X0+v*sx,Y0+20);g.textAlign='right';[0,5,10].forEach(v=>g.fillText(v,X0-6,Y0-v*sy+6));g.textAlign='left';g.fillText('당기는 힘(N) →',560,Y0-6);g.fillText('마찰력(N)',X0+6,226);
- g.fillStyle='#dc2626';pts.forEach(p=>{g.beginPath();g.arc(X0+p[0]*sx,Y0-p[1]*sy,4,0,6.3);g.fill()});g.fillStyle='#2563eb';g.beginPath();g.arc(X0+F*sx,Y0-fr*sy,9,0,6.3);g.fill();g.restore()}
-// tab2
-let s2=0,ws2=0,a2=0,rows=[],bx2=0,run2=0,rd2=0;const sets=[new Set(),new Set(),new Set()];
-const f2=()=>{const mu=SF[s2][3];return mu*(MASS+ws2)*N}
-function draw2(){const{g}=view($('#c2'),LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);if(s2===2){g.fillStyle=SF[s2][4];g.fillRect(0,260,LW,40)}else RG.d(g,'floor',0,260,800,40,s2?'soil':'wood');
- const w=a2?60:140,h=a2?140:60,x=300+bx2,y=260-h;box(g,x,y,w,h,'#fbbf24','📦');for(let i=0;i<ws2;i++){RG.d(g,'weight',x+w/2-24,y-22-i*22,48,20)}
- spring(g,x+w,y+h/2,x+w+110,y+h/2,8,12,'#475569');g.fillStyle='#fff';g.strokeStyle='#334155';g.lineWidth=4;rr(g,x+w+110,y+h/2-26,120,52,8);g.fill();g.stroke();g.fillStyle='#0f172a';g.font='900 26px sans-serif';g.textAlign='center';g.fillText((run2?f2():0).toFixed(1)+' N',x+w+170,y+h/2+9);g.font='40px serif';RG.d(g,'per',x+w+268,260,130,{tilt:.12,arm:[[-20,-18,-30,-14],[-12,-20,-28,-18]]});
- if(run2){arrow(g,x+w/2,y+h+30,x+w/2-f2()*8,y+h+30,'#dc2626',8,'')}g.restore()}
-function step2(dt){if(run2){bx2+=60*dt;if(bx2>90){bx2=-90}run2-=dt;if(run2<=0){run2=0;bx2=0;rec2()}}}
+const FL=[['#c89b63','#8a6231'],['#a16207','#713f12'],['#bae6fd','#7dd3fc']];
+function floorX(g,i,y,x,px,z,ty){ground(g,y,x,px,{a:FL[i][0],b:FL[i][1],z,ty});const k=((x*px)%46+46)%46;for(let q=-k-46;q<LW+46;q+=46){if(i===0)ln(g,q,y+4,q,y+26,'rgba(80,45,10,.45)',2);else if(i===1)for(let j=0;j<5;j++){g.fillStyle=j%2?'#fde68a':'#451a03';g.beginPath();g.arc(q+j*9.2,y+2+(j%3)*4,3,0,6.3);g.fill()}else ln(g,q,y+12,q+26,y+5,'rgba(255,255,255,.9)',3)}}
+function draw1(){const s=SF[sf],fs=s[2]*N,fk=s[3]*N,net=bv>0?F-fk:0;stage('#c1',(g,z)=>{sky(g,300);floorX(g,sf,300,Q1[0],70,z,88);const x=330,y=250;crate(g,x,y,120,100);ln(g,x+60,y,x+150+F*3,y,'#92400e',5);RG.d(g,'per',x+176+F*3,302,122,{tilt:.1+F*.02,arm:[[-20,-18,-30,-20],[-12,-20,-28,-22]]});g._raw=1;
+  vec(g,x+62,y-34,F*19,0,CH,F>.05?'당기는 힘 '+F.toFixed(1)+' N':'',{z,al:'left',dx:-F*19-6,dy:-60});if(fr>.05)vec(g,x-40,296,-fr*19,0,CR,'마찰력 '+fr.toFixed(1)+' N',{z,al:'right',dx:fr*19+20,dy:-32});
+  vec(g,x-14,y,0,76,CG,'중력 9.8 N',{z,al:'right',dx:-20,dy:-2});vec(g,x+14,298,0,-76*1,CE,'',{});txt(g,'바닥이 미는 힘 9.8 N',x-70,186,24*z,CE,'right',250,1);
+  if(Math.abs(net)>.05)vec(g,x,60,net*24,0,CN,'합력 '+Math.abs(net).toFixed(1)+' N',{z,w:16});else txt(g,bv>.02?'합력 0 N · 속도 일정':F>.05?'합력 0 N · 정지':'정지',x,68,27*z,CN,'center',0,1);if(bv>.02)vec(g,x,108,Math.min(280,bv*40),0,CV,'속도 '+bv.toFixed(1)+' m/s',{v:1,z});txt(g,s[0]+' 바닥',784,34*z,26*z,'#0f172a','right')},z=>[
+  {t:'마찰력 - 당기는 힘(N)',S:[{p:pts,c:CR,w:5}],x1:10,y0:0,y1:10,xl:'당기는 힘(N)',hl:meas[sf]?[[fs,'#b91c1c','최대 정지 '+fs.toFixed(1)],[fk,'#0369a1','운동 '+fk.toFixed(1),1]]:[]},
+  {t:'힘(N) - 시간',k:'v',S:[{p:rc1.s(1),c:CH},{p:rc1.s(2),c:CR}],x0:rc1.t0(),x1:rc1.t0()+8,y0:0,y1:10,lg:[['당기는 힘',CH],['마찰력',CR]]},
+  {t:'속도(m/s) - 시간',k:'v',S:[{p:rc1.s(3),c:CV}],x0:rc1.t0(),x1:rc1.t0()+8,y0:0,y1:12}]);
+ vsb('#vs1',[['당기는 힘',F,0,'N',CH,1],['마찰력',-fr,0,'N',CR,1],['합력',net,0,'N',CN,1],['속도',bv,0,'m/s',CV,1]],[['질량',MASS+' kg'],['속력',bv.toFixed(1)+' m/s'],['이동 거리',Q1[0].toFixed(1)+' m']])}
+// ---- tab2 : 용수철저울을 일정한 속력으로 당김 (용수철 + 정지·운동 마찰)
+let s2=0,ws2=0,a2=0,rows=[],run2=0,rd2=0,Q2=[0,0,0],T2=3.4,rc2=Rec(3.4),fr2=0,sp2=0;const sets=[new Set(),new Set(),new Set()];
+const f2=()=>SF[s2][3]*(MASS+ws2)*N,fs2=()=>SF[s2][2]*(MASS+ws2)*N;
+function go2(){run2=T2;Q2=[0,0,0];rc2.clr()}
+function step2(dt){if(!run2)return;const K=80*(1+ws2),m=MASS+ws2,v0=fs2()/K/1.1,fk=f2(),fs=fs2();sim(Math.min(dt,run2),.002,h=>{Q2[2]+=v0*h;const S=K*(Q2[2]-Q2[0]);if(Q2[1]<=1e-7&&S<=fs)fr2=S;else{fr2=fk;const y=[Q2[0],Q2[1]],X=Q2[2];rk4(y,u=>[u[1],(K*(X-u[0])-fk-14*m*(u[1]-v0))/m],h);Q2[0]=y[0];Q2[1]=Math.max(0,y[1])}sp2=K*(Q2[2]-Q2[0]);rc2.add(h,sp2)});run2-=dt;if(run2<=0){run2=0;rec2()}}
+function draw2(){const ym=nice(Math.max(fs2(),...rows.map(r=>r[3]),6)*1.05);stage('#c2',(g,z)=>{sky(g,290);const X=Q2[0],px=260;floorX(g,s2,290,X,px,z);const w=a2?84:150,h=a2?150:84,x=250,y=290-h;if(a2)crate(g,x,y+h/2,h,w,Math.PI/2);else crate(g,x,y+h/2,w,h);g._raw=1;for(let i=0;i<ws2;i++)wt(g,x,y-24-i*25,70,24,'1 kg',16);ln(g,x-w/2,291,x+w/2,291,'#f59e0b',7);
+  const S=run2?sp2:0,L=90+Math.min(70,S*2),yy=250;g.save();g.translate(x+w/2,yy);g.rotate(-Math.PI/2);spr(g,0,0,L,7,11);g.restore();const bx=x+w/2+L;g.fillStyle='#fff';g.strokeStyle='#334155';g.lineWidth=4;rr(g,bx,yy-27,128,54,9);g.fill();g.stroke();txt(g,S.toFixed(1)+' N',bx+64,yy+11,30,'#0f172a');RG.d(g,'per',bx+182,292,126,{tilt:.12,arm:[[-20,-18,-30,-14],[-12,-20,-28,-18]]});g._raw=1;
+  if(run2){const u=Math.min(5,150/fs2());vec(g,x-w/2+6,280,-fr2*u,0,CR,'마찰력',{z,al:'right',dx:fr2*u+10,dy:-34})}txt(g,SF[s2][0]+' 바닥 · 상자 1 kg'+(ws2?' + 추 '+ws2+' kg':'')+' · '+(a2?'좁은':'넓은')+' 면',14,34*z,25*z,'#0f172a','left',770);if(run2)txt(g,Q2[1]>0?'미끄러지는 중 → 운동마찰력':'아직 정지 → 정지마찰력',14,68*z,24*z,Q2[1]>0?'#0369a1':'#b91c1c','left',0,1)},z=>[
+  {t:'저울 눈금(N) - 시간',S:[{p:rc2.s(1),c:CH,w:5}],x1:T2,y0:0,y1:ym,hl:rows.length&&!run2?[[rows[rows.length-1][3],'#0369a1','운동마찰력 '+rows[rows.length-1][3].toFixed(1)+' N']]:[]},
+  {t:'측정한 마찰력 비교(N)',S:[],bars:rows.slice(-6).map(r=>[r[3],['#b07d45','#854d0e','#0284c7'][r[0]],(r[1]?'추'+r[1]+' ':'')+(r[2]?'좁은':'넓은')]),x0:.4,x1:6.6,y0:0,y1:ym,xl:'측정 순서'}]);
+ const S=run2?sp2:0,f=run2?fr2:0;vsb('#vs2',[['당기는 힘',S,0,'N',CH,1],['마찰력',-f,0,'N',CR,1],['누르는 힘(무게)',0,(MASS+ws2)*N,'N',CG,1]],[['질량',MASS+ws2+' kg'],['접촉면 넓이',a2?'좁다':'넓다'],['속력',(run2?Q2[1]:0).toFixed(2)+' m/s']])}
 function rec2(){rd2=f2();rows.push([s2,ws2,a2,rd2]);sets[0].add(s2);sets[1].add(ws2);sets[2].add(a2);$('#tb2').innerHTML=rows.slice(-6).map(r=>`<tr><td>${SF[r[0]][0]}</td><td>${r[1]}</td><td>${r[2]?'좁은':'넓은'}</td><td>${r[3].toFixed(1)} N</td></tr>`).join('');
  const fl=[sets[0].size>=2,sets[1].size>=2,sets[2].size>=2];$('#fl2').textContent=(fl[0]?'✔':'☐')+' 거칠기 '+(fl[1]?'✔':'☐')+' 무게 '+(fl[2]?'✔':'☐')+' 접촉면';sOK();hud();
  const last=rows[rows.length-1],prev=rows[rows.length-2];if(prev){const same=(last[0]===prev[0]?1:0)+(last[1]===prev[1]?1:0)+(last[2]===prev[2]?1:0);if(same===2){const diff=last[0]!==prev[0]?'거칠기':last[1]!==prev[1]?'무게':'접촉면 넓이';$('#s2').className='say ok';$('#s2').textContent=diff==='접촉면 넓이'?'👀 접촉면 넓이를 바꿔도 마찰력은 그대로예요!':'👀 '+diff+'가 달라지면 마찰력도 달라져요(거칠수록, 무거울수록 커요).'}}
@@ -697,12 +756,12 @@ const LAB={key:'ffric',
  {q:'윤활유를 바르는 까닭은?',o:['마찰력을 줄이려고','마찰력을 늘리려고','무게를 줄이려고'],a:0,e:'표면을 매끄럽게 해 마찰력을 줄여요.'},
  {q:'눈길에서 자동차 바퀴에 체인을 감는 까닭은?',o:['마찰력을 늘리려고','마찰력을 줄이려고','속력을 줄이려고'],a:0,e:'바닥과의 마찰력을 크게 해 미끄러짐을 막아요.'}],
  segs:()=>[['끌어당기기',!!LAB._c1],['마찰 요인',!!LAB._c2],['늘리기·줄이기',ok3.every(x=>x)]],
- reset(){LAB._c1=LAB._c2=0;sf=0;F=0;bx=0;bv=0;fr=0;meas=[0,0,0];pts=[];$('#r1').value=0;$('#r1').dispatchEvent(new Event('input'));rtb();selM();rows=[];sets.forEach(s=>s.clear());$('#tb2').innerHTML='';$('#fl2').textContent='☐ 거칠기 ☐ 무게 ☐ 접촉면';s2=0;ws2=0;a2=0;selS();sel3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='당기는 힘을 키우며 상자가 움직이기 시작하는 순간을 찾으세요.';$('#s2').textContent='조건을 바꾸고 [측정]을 눌러 용수철저울 눈금을 기록하세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
- init(){sl('r1',v=>v.toFixed(1)+' N',v=>{F=v});document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sf=+b.dataset.m;bv=0;bx=0;pts=[];selM();sTap()});$('#z1').onclick=()=>{$('#r1').value=0;$('#r1').dispatchEvent(new Event('input'))};
-  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{s2=+b.dataset.s;selS()});document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{a2=+b.dataset.a;selS()});sl('r2',v=>v+'개',v=>ws2=v);$('#ms2').onclick=()=>{if(!run2){run2=2;sTap()}}},
- frame(dt){dt*=TS;step1(dt);step2(dt);if(mode===1)draw1();else if(mode===2)draw2()},
- auto(){for(let k=0;k<3;k++){sf=k;bv=0;for(let f=0;f<=10;f+=.2){F=f;for(let i=0;i<5;i++)step1(.05)}F=0;for(let i=0;i<50;i++)step1(.05)}
-  const go=()=>{run2=.01;step2(.05)};s2=0;ws2=0;a2=0;go();s2=1;go();ws2=2;go();a2=1;go();IT.forEach((x,i)=>{sel3=i;document.querySelectorAll('.bin')[x[1]?0:1].click()});hud();return{c1:LAB._c1,sets:sets.map(s=>s.size)}}};
+ reset(){LAB._c1=LAB._c2=0;sf=0;F=0;ramp=0;Q1=[0,0];rc1.clr();run2=0;rc2.clr();bv=0;fr=0;meas=[0,0,0];pts=[];$('#r1').value=0;$('#r1').dispatchEvent(new Event('input'));rtb();selM();rows=[];sets.forEach(s=>s.clear());$('#tb2').innerHTML='';$('#fl2').textContent='☐ 거칠기 ☐ 무게 ☐ 접촉면';s2=0;ws2=0;a2=0;selS();sel3=-1;ok3=IT.map(()=>0);r3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='당기는 힘을 키우며 상자가 움직이기 시작하는 순간을 찾으세요.';$('#s2').textContent='조건을 바꾸고 [측정]을 눌러 용수철저울 눈금을 기록하세요.';$('#s3').textContent='카드를 먼저 누르세요.'},
+ init(){sl('r1',v=>v.toFixed(1)+' N',v=>{F=v;ramp=0;$('#rp1').classList.remove('on2')});$('#rp1').onclick=()=>{ramp=!ramp;$('#rp1').classList.toggle('on2',ramp);if(ramp){if(F>.05||bv>0){F=0;Q1[1]=0;pts=[]}}sTap()};document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sf=+b.dataset.m;Q1=[0,0];rc1.clr();bv=0;pts=[];selM();sTap()});$('#z1').onclick=()=>{$('#r1').value=0;$('#r1').dispatchEvent(new Event('input'))};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{s2=+b.dataset.s;selS()});document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{a2=+b.dataset.a;selS()});sl('r2',v=>v+'개',v=>ws2=v);$('#ms2').onclick=()=>{if(!run2){go2();sTap()}}},
+ frame(dt){if(mode===1)step1(dt);else if(mode===2)step2(dt);if(mode===1)draw1();else if(mode===2)draw2()},
+ auto(){for(let k=0;k<3;k++){sf=k;Q1=[0,0];for(let f=0;f<=10;f+=.2){F=f;for(let i=0;i<5;i++)step1(.05)}F=0;for(let i=0;i<50;i++)step1(.05)}
+  const go=()=>{go2();for(let i=0;i<90;i++)step2(.05)};s2=0;ws2=0;a2=0;go();s2=1;go();ws2=2;go();a2=1;go();IT.forEach((x,i)=>{sel3=i;document.querySelectorAll('.bin')[x[1]?0:1].click()});hud();return{c1:LAB._c1,sets:sets.map(s=>s.size)}}};
 function selM(){document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on2',+b.dataset.m===sf));$('#tg1').textContent=SF[sf][1]+' '+SF[sf][0]+' 바닥'}
 function selS(){document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on2',+b.dataset.s===s2));document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on2',+b.dataset.a===a2))}
 

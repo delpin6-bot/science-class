@@ -536,6 +536,10 @@ const go=()=>{if(!Object.keys(FL).length)return;scan(document.body);let q=new Se
 return G})();
 </script>
 <!-- /RXGFX_1222A -->
+<style>/*FDYN_CSS*/#m1 .wrap,#m2 .wrap,#m3 .wrap{max-width:1800px}#c1{height:clamp(420px,72vh,980px)!important}#c1~.tg{display:none!important}main .pres .btn{min-height:56px;line-height:1.2}main .sl{flex-wrap:nowrap}main .sl label{min-width:0;flex:0 0 auto}main .sl input{flex:1 1 60px;min-width:0;width:auto}main .sl output{min-width:0;flex:0 0 auto}
+.vsb{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:10px}.vsc{border:3px solid #fda4af;background:#fff1f2;border-radius:14px;padding:8px 10px;min-width:0}.vsc.sc{border-color:#94a3b8;background:#f8fafc}.vsc h4{margin:0 0 4px;font-size:clamp(16px,1.35vw,26px);color:#9f1239;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vsc.sc h4{color:#334155}.vsc h4 small{font-size:.78em;font-weight:800;color:#475569}
+.va{width:26px;height:16px;background:#be123c;clip-path:polygon(0 30%,58% 30%,58% 0,100% 50%,58% 100%,58% 70%,0 70%)}.vd{width:14px;height:14px;border-radius:50%;background:#475569}.vsc p{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1.5px solid rgba(100,116,139,.22);font-size:clamp(15px,1.25vw,24px);font-weight:800;line-height:1.3}.vsc p span{flex:1 1 auto;color:#1e293b}.vsc p b{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}.vsc p i{width:22px;height:14px;background:currentColor;display:inline-block;clip-path:polygon(0 32%,55% 32%,55% 0,100% 50%,55% 100%,55% 68%,0 68%)}.vsc p em{font-style:normal;color:#475569;font-size:.88em;white-space:nowrap}
+@media (max-width:980px){.mode .two7{grid-template-columns:minmax(0,1fr)}#c1{height:auto!important;aspect-ratio:800/650}}body.ph #c1{height:auto!important;aspect-ratio:800/650}@media (max-width:480px){.vsb{grid-template-columns:1fr}}</style>
 </head><body>
 <header>
   <h1>➡️ 힘의 표현: 화살표로 나타내기</h1>
@@ -563,7 +567,8 @@ return G})();
   <div class="sl"><label>🧭 힘의 방향</label><input type="range" class="rg" id="r1b" min="0" max="315" step="45" value="0"><output id="r1bo"></output></div>
   <div class="pres"><button class="btn big" id="go1">👉 힘 작용!</button><button class="btn" id="bk1">↺ 상자 되돌리기</button></div>
   <div class="st"><div class="sv"><b>① 크기 바꿔 봄</b><span id="f1a">☐</span></div><div class="sv"><b>② 방향 바꿔 봄</b><span id="f1b">☐</span></div><div class="sv"><b>③ 작용점 바꿔 봄</b><span id="f1c">☐</span></div></div>
-  <div class="hint">💡 화살표: 시작점=작용점, 방향=힘의 방향, 길이=힘의 크기</div>
+  <div class="vsb" id="vs1"></div>
+  <div class="hint">💡 화살표: 시작점=작용점, 방향=힘의 방향, 길이=힘의 크기<br>속이 찬 화살표는 힘, 속이 빈 화살표는 속도예요. 회색 점선은 앞에서 한 실험이에요. 바닥에 작은 저항이 있어 서서히 멈춰요.</div>
  </div></div>
 
 </div></section>
@@ -577,6 +582,7 @@ return G})();
   <div class="sl"><label>🧭 힘의 방향</label><input type="range" class="rg" id="r2b" min="0" max="315" step="45" value="0"><output id="r2bo"></output></div>
   <div class="pres"><button class="btn big" id="ck2">✔ 확인</button></div>
   <div class="sv" style="margin-top:8px"><b>📝 미션 진행</b><span id="p2">0 / 5</span></div>
+  <div class="vsb" id="vs2"></div>
  </div></div>
 
 </div></section>
@@ -653,28 +659,82 @@ function box(g,x,y,w,h,c,e){g.fillStyle=c||'#fbbf24';g.strokeStyle='#92400e';g.l
 document.querySelectorAll('.tsb').forEach(b=>b.onclick=()=>{TS=TS===1?3:1;document.querySelectorAll('.tsb').forEach(x=>{x.textContent='⏩ 빠르게 ×'+TS;x.classList.toggle('on2',TS>1)})});
 function setv(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input'))}
 function mc(el,qs,onAll,sayEl){/* 객관식 진행: el=컨테이너 id */}
+/*FDYN 운동 방정식(힘 → 가속도 → 속도 → 위치)을 아주 짧은 시간 간격으로 풀어 움직이는 공통 엔진*/
+const HS=400,HF=650,FF='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+const CG='#dc2626',CE='#15803d',CR='#c2410c',CB='#2563eb',CV='#0e7490',CN='#7c3aed',CH='#be185d';
+// 4차 룽게-쿠타 : y = 상태, f(y) = 변화율
+function rk4(y,f,h){const n=y.length,a=f(y),t=(k,s)=>y.map((v,i)=>v+k[i]*s),b=f(t(a,h/2)),c=f(t(b,h/2)),d=f(t(c,h));for(let i=0;i<n;i++)y[i]+=h/6*(a[i]+2*b[i]+2*c[i]+d[i]);return y}
+function sim(dt,h,fn){let n=Math.max(1,Math.ceil(dt/h-1e-9)),k=dt/n;while(n--)if(fn(k)===false)break}
+function Rec(m){const r={t:0,a:[],m:m||12,add(dt,...v){r.t+=dt;const L=r.a[r.a.length-1];if(!L||r.t-L[0]>.03)r.a.push([r.t,...v]);while(r.a.length&&r.t-r.a[0][0]>r.m+.5)r.a.shift()},clr(){r.t=0;r.a=[]},s(i){return r.a.map(q=>[q[0],q[i]])},t0(){return Math.max(0,r.t-r.m)}};return r}
+const hyp=Math.hypot,fx=(v,n)=>{const s=(+v).toFixed(n==null?1:n);return /^-0(\.0+)?$/.test(s)?s.slice(1):s};
+function txt(g,t,x,y,s,c,a,mw,hl){g.font='900 '+s+'px '+FF;const w=g.measureText(t).width;if(mw&&w>mw){s*=mw/w;g.font='900 '+s+'px '+FF}g.textAlign=a||'center';g.textBaseline='alphabetic';if(hl){g.lineJoin='round';g.lineWidth=s*.26;g.strokeStyle='rgba(255,255,255,.96)';g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+const ln=(g,x0,y0,x1,y1,c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
+function pnl(g,x,y,w,h,c,b){g.fillStyle=c||'#fff';rr(g,x,y,w,h,12);g.fill();g.strokeStyle=b||'#cbd5e1';g.lineWidth=2;g.stroke()}
+function emo(g,e,x,y,s,r,sx,sy){g.save();g.translate(x,y);if(r)g.rotate(r);if(sx)g.scale(sx,sy);const q=g._raw;g._raw=0;g.font=s+'px serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#000';g.fillText(e,0,s*.36);g._raw=q;g.restore()}
+// 벡터 화살표 : 힘 = 속이 찬 화살표(시작점에 작용점), 속도 = 속이 빈 화살표
+function vec(g,x,y,vx,vy,c,lab,o){o=o||{};const L=hyp(vx,vy);if(L<2)return;const a=Math.atan2(vy,vx),w=Math.min(o.w||13,L*.5),H=Math.min(30,L*.62),W=w*1.35;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-w/2);g.lineTo(L-H,-w/2);g.lineTo(L-H,-W);g.lineTo(L,0);g.lineTo(L-H,W);g.lineTo(L-H,w/2);g.lineTo(0,w/2);g.closePath();g.lineJoin='round';if(o.v){g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=8;g.stroke();g.fillStyle='#ecfeff';g.fill();g.strokeStyle=c;g.lineWidth=3.5;g.stroke()}else{g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=5;g.stroke();g.fillStyle=c;g.fill()}g.restore();if(!o.v&&!o.nd){g.fillStyle='#0f172a';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(x,y,6.5,0,6.3);g.fill();g.stroke()}
+ if(lab){const z=o.z||1,s=24*z,ux=vx/L,uy=vy/L;let al='center',lx=x+vx+ux*14,ly=y+vy+uy*14+8;if(Math.abs(ux)>.5){al=ux>0?'left':'right'}else ly=y+vy+(uy>0?30*z:-14);if(o.dx)lx+=o.dx;if(o.dy)ly+=o.dy;if(o.al)al=o.al;g.font='900 '+s+'px '+FF;const w2=g.measureText(lab).width,lo=al==='left'?lx:al==='right'?lx-w2:lx-w2/2;lx+=Math.max(0,8-lo)-Math.max(0,lo+w2-792);txt(g,lab,lx,ly,s,c,al,0,1)}}
+// 장면 + 그래프 줄
+function stage(id,draw,graphs){const cv=$(id),ph=cv.clientWidth<560,n=graphs(1).length,H=ph?HS+n*248:HF;if(cv._H!==H||cv._p!==ph){cv._H=H;cv._p=ph;if(ph)cv.style.setProperty('aspect-ratio','800/'+H,'important');else cv.style.removeProperty('aspect-ratio')}const{g,sc}=view(cv,LW,H),z=sc<.62?1.28:1;g._raw=1;g.fillStyle='#f8fafc';g.fillRect(-900,-600,2600,2800);g.save();g.beginPath();g.rect(0,0,LW,HS);g.clip();draw(g,z);g.restore();const G=graphs(z),w=(LW-8*(n-1))/n;G.forEach((o,i)=>ph?plot(g,0,HS+6+i*248,LW,242,o,z):plot(g,i*(w+8),HS+8,w,HF-HS-10,o,z));g._raw=0;g.restore()}
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+/* o : t 이름, k 'v'|'s'(벡터·스칼라), S [{p,c,w,d}], x0,x1, y0,y1, xl 가로축, dir [+쪽,-쪽], pt [[x,y,c]], hl [[y,c,글]], vl x */
+function plot(g,x,y,w,h,o,z){pnl(g,x,y,w,h);const f=21*z,L=x+(o.lw||46)*z+(z>1?4:0),R=x+w-16,T=y+54*z,B=y+h-32*z,y0=o.y0,y1=o.y1,x0=o.x0||0,x1=o.x1,X=v=>L+(v-x0)/(x1-x0)*(R-L),Y=v=>B-(v-y0)/(y1-y0)*(B-T);
+ // 제목 : 벡터는 화살표, 스칼라는 점
+ const ic=x+14;if(o.k){g.fillStyle=o.k==='v'?'#be123c':'#475569';if(o.k==='v'){g.beginPath();g.moveTo(ic,y+20*z);g.lineTo(ic+13,y+20*z);g.lineTo(ic+13,y+14*z);g.lineTo(ic+24,y+23*z);g.lineTo(ic+13,y+32*z);g.lineTo(ic+13,y+26*z);g.lineTo(ic,y+26*z);g.fill()}else{g.beginPath();g.arc(ic+9,y+23*z,7,0,6.3);g.fill()}}txt(g,o.t,ic+(o.k?30:0),y+31*z,23*z,'#0f172a','left',w-(o.k?56:26));
+ const st=nice((y1-y0)/4),sx=nice((x1-x0)/(w>380?5:3));g.save();for(let v=Math.ceil(y0/st-1e-6)*st;v<=y1+st*1e-6;v+=st){ln(g,L,Y(v),R,Y(v),Math.abs(v)<st*1e-6?'#64748b':'#e2e8f0',Math.abs(v)<st*1e-6?2.5:1.5);txt(g,Math.abs(v)<st*1e-6?0:+v.toFixed(3),L-6,Y(v)+7,f,'#334155','right',L-x-8)}
+ const xw=o.xl===undefined?'시간(초)':o.xl;g.font='900 '+f+'px '+FF;const xlw=g.measureText(xw).width;for(let v=Math.ceil(x0/sx-1e-6)*sx;v<=x1+1e-6;v+=sx){ln(g,X(v),T,X(v),B,'#eef2f7',1.5);if(X(v)<R-xlw-16)txt(g,+v.toFixed(3),X(v),B+24*z,f,'#475569')}txt(g,xw,R+6,B+24*z,f,'#334155','right');
+ ln(g,L,T-6,L,B,'#0f172a',3);if(y0>=0)ln(g,L,B,R,B,'#0f172a',3);
+ g.beginPath();g.rect(L-2,T-8,R-L+12,B-T+14);g.clip();(o.hl||[]).forEach(q=>{ln(g,L,Y(q[0]),R,Y(q[0]),q[1],2.5,[8,6]);if(q[2])txt(g,q[2],R-2,Y(q[0])+(q[3]?19*z:-7),20*z,q[1],'right',R-L-20,1)});if(o.vl!=null)ln(g,X(o.vl),T,X(o.vl),B,'#7c3aed',2.5,[6,5]);
+ (o.S||[]).forEach(s=>{if(s.p.length<1)return;g.strokeStyle=s.c;g.lineWidth=s.w||4.5;g.lineJoin='round';g.setLineDash(s.d||[]);g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([]);if(!s.nd){const q=s.p[s.p.length-1];g.fillStyle=s.c;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X(q[0]),Y(q[1]),7,0,6.3);g.fill();g.stroke()}});
+ (o.bars||[]).forEach((q,i)=>{const cx=X(i+1),W=(R-L)/8.2,H=B-Y(q[0]);g.fillStyle=q[1];g.fillRect(cx-W/2,B-H,W,H);g.strokeStyle='#334155';g.lineWidth=2;g.strokeRect(cx-W/2,B-H,W,H);txt(g,q[0].toFixed(1),cx,B-H-6,20*z,'#0f172a','center',0,1);if(H>32*z)txt(g,q[2],cx,B-9,19*z,'#fff','center',W-4)});
+ (o.pt||[]).forEach(q=>{g.fillStyle=q[2];g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(X(q[0]),Y(q[1]),q[3]||8,0,6.3);g.fill();g.stroke()});
+ if(o.dir){txt(g,'＋'+o.dir[0],L+8,T+13*z,19*z,'#9f1239','left',(R-L)*.55,1);txt(g,'－'+o.dir[1],L+8,B-6,19*z,'#9f1239','left',(R-L)*.55,1)}
+ if(o.lg){let q=R-4;o.lg.slice().reverse().forEach(l=>{g.font='900 '+20*z+'px '+FF;const m=g.measureText(l[0]).width;txt(g,l[0],q,T+13*z,20*z,l[1],'right',0,1);q-=m+12})}g.restore()}
+// 벡터량·스칼라량 표시판
+const DN8=['오른쪽','오른쪽 위','위쪽','왼쪽 위','왼쪽','왼쪽 아래','아래쪽','오른쪽 아래'],dirn=(x,y)=>DN8[(Math.round(Math.atan2(-y,x)/(Math.PI/4))+8)%8];
+function vsb(id,V,S){const el=$(id),t=performance.now();if(!el||t-(el._t||0)<110)return;el._t=t;const h='<div class="vsc"><h4><b class="va"></b>벡터량 <small>크기 + 방향</small></h4>'+V.map(([n,x,y,u,c,d,dn])=>{const m=hyp(x,y),z=m<.5*Math.pow(10,-(d==null?1:d));return`<p><span>${n}</span><b style="color:${c}">${z?'':`<i style="transform:rotate(${(Math.atan2(y,x)*180/Math.PI).toFixed(0)}deg)"></i>`}${fx(m,d)} ${u}</b><em>${z?'방향 없음':dn||dirn(x,y)}</em></p>`}).join('')+'</div><div class="vsc sc"><h4><b class="vd"></b>스칼라량 <small>크기만</small></h4>'+S.map(([n,v])=>`<p><span>${n}</span><b>${v}</b></p>`).join('')+'</div>';if(el._h!==h){el._h=h;el.innerHTML=h}}
+// 배경
+function sky(g,y){const q=g.createLinearGradient(0,0,0,y);q.addColorStop(0,'#dbeafe');q.addColorStop(1,'#f8fafc');g.fillStyle=q;g.fillRect(0,0,LW,y)}
+function ground(g,y,x,px,o){o=o||{};const q=g.createLinearGradient(0,y,0,HS);q.addColorStop(0,o.a||'#a8a29e');q.addColorStop(1,o.b||'#78716c');g.fillStyle=q;g.fillRect(0,y,LW,HS-y);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,y,LW,3);const c=400,i0=Math.floor((x-c/px)/1),i1=Math.ceil((x+c/px)/1),st=px<66?2:1;for(let i=i0;i<=i1;i++){const X=c+(i-x)*px;ln(g,X,y,X,y+(i%st?10:18),'#fff',3);if(i%st===0)txt(g,i+' m',X,y+(o.ty||42),22*(o.z||1),'#fff')}}
+function spr(g,x,y0,y1,n,w,c){const L=y1-y0,s=12;g.lineCap='round';g.lineJoin='round';for(const[k,lw]of[[c||'#475569',6],['rgba(255,255,255,.65)',1.8]]){g.strokeStyle=k;g.lineWidth=lw;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+s);for(let i=0;i<=n*12;i++){const u=i/(n*12);g.lineTo(x+Math.sin(u*n*6.2832)*w,y0+s+(L-2*s)*u-Math.cos(u*n*6.2832)*2.5+2.5)}g.lineTo(x,y1);g.stroke()}g.lineCap='butt'}
+function wt(g,x,y,w,h,t,z,c){const q=g.createLinearGradient(x-w/2,0,x+w/2,0);(c||['#64748b','#e2e8f0','#94a3b8','#475569']).forEach((k,i)=>q.addColorStop([0,.3,.6,1][i],k));g.fillStyle=q;rr(g,x-w/2,y,w,h,5);g.fill();g.strokeStyle='#334155';g.lineWidth=2;g.stroke();if(t)txt(g,t,x,y+h/2+(z||18)*.36,z||18,'#0f172a','center',w-6)}
+function crate(g,x,y,w,h,a){g.save();g.translate(x,y);if(a)g.rotate(a);g.beginPath();RG.d(g,'crate',-w/2,-h/2,w,h);g.restore()}
+function water(g,x,y,w,h,c,f){g.fillStyle=c;g.globalAlpha=f||.42;g.fillRect(x,y,w,h);g.globalAlpha=1;ln(g,x,y,x+w,y,'rgba(255,255,255,.9)',3)}
+function beaker(g,x,y,w,h){g.strokeStyle='#64748b';g.lineWidth=7;g.lineJoin='round';g.beginPath();g.moveTo(x-10,y-8);g.lineTo(x,y);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.lineTo(x+w,y);g.lineTo(x+w+10,y-8);g.stroke();ln(g,x+14,y+16,x+14,y+h-16,'rgba(255,255,255,.75)',6)}
+
 
 const DN=['오른쪽','오른쪽 위','위쪽','왼쪽 위','왼쪽','왼쪽 아래','아래쪽','오른쪽 아래'];
 const dname=a=>DN[Math.round(a/45)%8];
-const BX=[335,185,130,100];
-function Tool(cv,ia,ib,chg){const t={N:+$('#'+ia).value,ang:+$('#'+ib).value,px:.5,py:.5,ox:0,oy:0,cv};
+// ---- 상자 : 힘이 0.6초 동안 작용 → 이동과 회전 운동 방정식 (공기 미끄럼판 위, 작은 저항)
+const BW=130,BB=100,PX=120,MK=2;
+function Tool(cv,ia,ib,chg,H,cy){const t={N:+$('#'+ia).value,ang:+$('#'+ib).value,px:.5,py:.5,ox:0,oy:0,r:0,cv};
  sl(ia,v=>v+' N',v=>{t.N=v;chg&&chg('N')});sl(ib,v=>v+'° '+dname(v),v=>{t.ang=v;chg&&chg('A')});
- cv.addEventListener('pointerdown',e=>{const[x,y]=toL(cv,e,LW,LH);const bx=BX[0]+t.ox,by=BX[1]+t.oy;if(x>=bx-10&&x<=bx+BX[2]+10&&y>=by-10&&y<=by+BX[3]+10){t.px=Math.max(0,Math.min(1,(x-bx)/BX[2]));t.py=Math.max(0,Math.min(1,(y-by)/BX[3]));chg&&chg('P')}});
- t.draw=function(g,grid){g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);g.strokeStyle='#e2e8f0';g.lineWidth=2;for(let x=0;x<=LW;x+=38){g.beginPath();g.moveTo(x,0);g.lineTo(x,LH);g.stroke()}for(let y=0;y<=LH;y+=38){g.beginPath();g.moveTo(0,y);g.lineTo(LW,y);g.stroke()}
-  const bx=BX[0]+t.ox,by=BX[1]+t.oy;box(g,bx,by,BX[2],BX[3],'#fbbf24','📦');const sx=bx+t.px*BX[2],sy=by+t.py*BX[3],a=t.ang*Math.PI/180,L=t.N*38;
-  arrow(g,sx,sy,sx+Math.cos(a)*L,sy-Math.sin(a)*L,'#ef4444',10,t.N+' N');g.fillStyle='#1d4ed8';g.beginPath();g.arc(sx,sy,9,0,6.3);g.fill();g.fillStyle='#1d4ed8';g.font='900 20px sans-serif';g.textAlign='center';g.fillText('작용점',sx,sy+(t.py>.6?-18:30))};return t}
-let T1,T2,vx=0,vy=0,chg=[0,0,0],moved=false;
+ cv.addEventListener('pointerdown',e=>{const[x,y]=toL(cv,e,LW,cv._H||H),dx=x-400-t.ox,dy=y-cy-t.oy,c=Math.cos(t.r),s=Math.sin(t.r),u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)<BW/2+14&&Math.abs(v)<BB/2+14){t.px=clamp(u/BW+.5,0,1);t.py=clamp(v/BB+.5,0,1);chg&&chg('P')}});
+ t.lev=()=>{const x=(t.px-.5)*BW,y=(t.py-.5)*BB,c=Math.cos(t.r),s=Math.sin(t.r);return[x*c-y*s,x*s+y*c]};
+ t.draw=function(g,z){g.fillStyle='#f8fafc';g.fillRect(0,0,LW,H);for(let x=400%38;x<=LW;x+=38)ln(g,x,0,x,H,'#dbe4ee',1.6);for(let y=cy%38;y<=H;y+=38)ln(g,0,y,LW,y,'#dbe4ee',1.6);t.pre&&t.pre(g,z);crate(g,400+t.ox,cy+t.oy,BW,BB,t.r);
+  const[lx,ly]=t.lev(),sx=400+t.ox+lx,sy=cy+t.oy+ly,a=t.ang*D2R,L=t.N*38;vec(g,sx,sy,Math.cos(a)*L,-Math.sin(a)*L,'#dc2626','힘 '+t.N+' N',{z,w:15});g.fillStyle='#1d4ed8';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(sx,sy,10,0,6.3);g.fill();g.stroke();const up=t.ang>180;txt(g,'작용점',sx,sy+(up?-18:34*z),22*z,'#1d4ed8','center',0,1);if(!t.pre)vsb('#vs'+(ia[1]),[['힘',Math.cos(a)*t.N,-Math.sin(a)*t.N,'N','#dc2626',0,dname(t.ang)]],[['힘의 크기',t.N+' N'],['상자의 질량',MK+' kg']])};return t}
+let T1,T2,chg=[0,0,0],moved=false,S1=[0,0,0,0,0,0],tp=0,dst=0,rc1=Rec(4),tr1=[],old1=[],live1=0;
 const MS=[['오른쪽으로 3 N, 작용점은 상자 왼쪽 면 가운데',3,0,0,.5],['위쪽으로 2 N, 작용점은 상자 윗면 가운데',2,90,.5,0],['왼쪽으로 4 N, 작용점은 상자 오른쪽 면 가운데',4,180,1,.5],['아래쪽으로 1 N, 작용점은 상자 한가운데',1,270,.5,.5],['오른쪽 위로 5 N, 작용점은 상자 왼쪽 아래 모서리',5,45,0,1]];let mi=0;
 function setC(i){chg[i]=1;$('#f1'+'abc'[i]).textContent='✔'}
-function step1(dt){if(Math.abs(vx)+Math.abs(vy)>1){T1.ox+=vx*dt;T1.oy+=vy*dt;T1.ox=Math.max(-320,Math.min(330,T1.ox));T1.oy=Math.max(-170,Math.min(150,T1.oy));vx*=Math.pow(.05,dt);vy*=Math.pow(.05,dt)}}
-function draw1(){const{g}=view($('#c1'),LW,LH);T1.draw(g);g.restore()}
-function draw2(){const{g}=view($('#c2'),LW,LH);T2.draw(g);g.restore()}
+function rs1(k){S1=[0,0,0,0,0,0];tp=dst=live1=0;tr1=[];rc1.clr();if(!k)old1=[];if(T1)T1.ox=T1.oy=T1.r=0}
+function push1(){if(rc1.a.length>5){old1.push({v:rc1.s(2),d:rc1.s(3),n:F1n});if(old1.length>2)old1.shift()}rs1(1);F1n=T1.N;A1=T1.ang*D2R;tp=.6;live1=1}
+let F1n=3,A1=0;
+function step1(dt){if(!live1)return;const Fx=Math.cos(A1)*F1n,Fy=-Math.sin(A1)*F1n,I=MK*((BW/PX)**2+(BB/PX)**2)/12,lx=(T1.px-.5)*BW/PX,ly=(T1.py-.5)*BB/PX;
+ sim(dt,.002,h=>{const on=tp>0?1:0,x0=S1[0],y0=S1[1];rk4(S1,y=>{const c=Math.cos(y[4]),s=Math.sin(y[4]),rx=lx*c-ly*s,ry=lx*s+ly*c;return[y[2],y[3],(on*Fx-2.4*y[2])/MK,(on*Fy-2.4*y[3])/MK,y[5],(on*(rx*Fy-ry*Fx)-.9*y[5])/I]},h);tp-=h;dst+=hyp(S1[0]-x0,S1[1]-y0);if(rc1.t+h<4)rc1.add(h,on*F1n,hyp(S1[2],S1[3]),dst)});
+ T1.ox=S1[0]*PX;T1.oy=S1[1]*PX;T1.r=S1[4];const L=tr1[tr1.length-1];if(!L||hyp(L[0]-T1.ox,L[1]-T1.oy)>14)tr1.push([T1.ox,T1.oy]);if(tp<0&&hyp(S1[2],S1[3])<.004&&Math.abs(S1[5])<.01)live1=0}
+function draw1(){T1.pre=(g,z)=>{txt(g,'위에서 내려다본 모습 · 화살표 1칸 = 1 N',14,30*z,22*z,'#475569','left',770,1);if(dst>.02){g.fillStyle='#38bdf8';tr1.forEach(p=>{g.beginPath();g.arc(400+p[0],200+p[1],5,0,6.3);g.fill()});ln(g,400,200,400+T1.ox,200+T1.oy,'#0369a1',3,[8,6])}};
+ stage('#c1',(g,z)=>{T1.draw(g,z);if(live1&&hyp(S1[2],S1[3])>.03)vec(g,400+T1.ox,200+T1.oy,S1[2]*110,S1[3]*110,CV,'속도',{v:1,z,dy:-30})},z=>[
+  {t:'힘의 크기(N)',k:'s',S:[{p:rc1.s(1),c:'#dc2626'}],x1:4,y0:0,y1:6},
+  {t:'속력(m/s)',k:'s',S:[...old1.map(o=>({p:o.v,c:'#94a3b8',w:3,d:[7,6],nd:1})),{p:rc1.s(2),c:CV}],x1:4,y0:0,y1:1.5},
+  {t:'이동 거리(m)',k:'s',S:[...old1.map(o=>({p:o.d,c:'#94a3b8',w:3,d:[7,6],nd:1})),{p:rc1.s(3),c:'#4338ca'}],x1:4,y0:0,y1:1.5}]);
+ const on=tp>0&&live1,a=T1.ang*D2R;vsb('#vs1',[[on?'힘 (작용 중)':'힘',Math.cos(a)*T1.N,-Math.sin(a)*T1.N,'N','#dc2626',0,dname(T1.ang)],['속도',S1[2],S1[3],'m/s',CV,2],['위치 변화',S1[0],S1[1],'m','#0369a1',2]],[['질량',MK+' kg'],['속력',fx(hyp(S1[2],S1[3]),2)+' m/s'],['이동 거리',fx(dst,2)+' m'],['회전한 각도',Math.abs(S1[4]*R2D).toFixed(0)+'°']])}
+function draw2(){const{g,sc}=view($('#c2'),LW,LH);g._raw=1;T2.draw(g,sc<.62?1.28:1);g._raw=0;g.restore()}
 // tab3
 const cv3=$('#c3');let q3=0,ans3=0,cur3=null,ok3=0;
 function mk3(){const N=1+Math.floor(Math.random()*5),a=[0,90,180,270][Math.floor(Math.random()*4)];cur3={N,a,x:rnd(200,300),y:rnd(190,250)};const c=`${N} N, ${dname(a)}`;const d1=`${N%5+1} N, ${dname(a)}`,d2=`${N} N, ${dname((a+180)%360)}`;const o=[[c,1],[d1,0],[d2,0]].sort(()=>Math.random()-.5);
  $('#o3').innerHTML='';o.forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x[0];b.onclick=()=>{if(x[1]){sOK();ok3++;q3++;$('#p3').textContent=q3+' / 6';$('#s3').className='say ok';$('#s3').textContent='⭕ 정답! 길이로 크기, 화살표 머리로 방향을 읽어요.';hud();if(q3>=6){say('화살표 읽기 완료 🎉',3000);confetti(['➡','✨']);$('#o3').innerHTML='';$('#t3').textContent='🎉 모두 맞혔어요!'}else mk3()}else{sNO();b.classList.add('wrong','shake');$('#s3').className='say bad';$('#s3').textContent='❌ 칸 수를 세어 크기를, 머리 방향으로 방향을 확인해요.'}};$('#o3').appendChild(b)})}
 function draw3(){const{g}=view(cv3,LW,LH);g.fillStyle='#f8fafc';g.fillRect(0,0,LW,LH);g.strokeStyle='#e2e8f0';g.lineWidth=2;for(let x=0;x<=LW;x+=38){g.beginPath();g.moveTo(x,0);g.lineTo(x,LH);g.stroke()}for(let y=0;y<=LH;y+=38){g.beginPath();g.moveTo(0,y);g.lineTo(LW,y);g.stroke()}
- if(cur3){const bx=cur3.x+160,by=cur3.y-50;box(g,300,160,150,110,'#fbbf24','📦');const sx=cur3.a===0?300:cur3.a===180?450:375,sy=cur3.a===90?160:cur3.a===270?270:215,a=cur3.a*Math.PI/180,L=cur3.N*38;arrow(g,sx,sy,sx+Math.cos(a)*L,sy-Math.sin(a)*L,'#ef4444',10);g.fillStyle='#1d4ed8';g.beginPath();g.arc(sx,sy,9,0,6.3);g.fill()}g.restore()}
+ if(cur3){const bx=cur3.x+160,by=cur3.y-50;crate(g,375,215,150,110);const sx=cur3.a===0?300:cur3.a===180?450:375,sy=cur3.a===90?160:cur3.a===270?270:215,a=cur3.a*Math.PI/180,L=cur3.N*38;g._raw=1;vec(g,sx,sy,Math.cos(a)*L,-Math.sin(a)*L,'#dc2626','',{w:16});txt(g,'작용점',sx+(cur3.a===180?20:cur3.a===0?-20:52),sy+8,23,'#1d4ed8',cur3.a===0?'right':'left',0,1);g.fillStyle='#1d4ed8';g.beginPath();g.arc(sx,sy,10,0,6.3);g.fill()}g._raw=0;g.restore()}
 const LAB={key:'fexp',
  quiz:[
  {q:'힘의 3요소가 아닌 것은?',o:['힘의 크기','힘의 방향','힘의 색깔'],a:2,e:'힘의 3요소는 크기, 방향, 작용점이에요.'},
@@ -685,10 +745,10 @@ const LAB={key:'fexp',
  {q:'힘이 물체에 작용할 때 나타나는 현상은?',o:['모양이 변하거나 운동 상태가 변한다','질량이 변한다','색이 변한다'],a:0,e:'힘은 물체의 모양이나 운동 상태를 변하게 해요.'},
  {q:'아래 방향 3 N을 나타낸 화살표는?',o:['위로 향한 길이 3칸','아래로 향한 길이 3칸','아래로 향한 길이 1칸'],a:1,e:'방향은 아래, 길이는 3칸이에요.'}],
  segs:()=>[['3요소 탐구',chg.every(x=>x)&&moved],['그리기 미션',mi>=MS.length],['화살표 읽기',q3>=6]],
- reset(){chg=[0,0,0];moved=false;['a','b','c'].forEach(k=>$('#f1'+k).textContent='☐');T1.ox=T1.oy=0;vx=vy=0;T1.px=T1.py=.5;mi=0;T2.px=T2.py=.5;showM();q3=0;ok3=0;$('#p3').textContent='0 / 6';$('#t3').textContent='🔍 이 화살표는 어떤 힘일까?';mk3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='힘의 크기와 방향을 정하고 [힘 작용!]을 눌러 보세요.';$('#s2').textContent='조건에 맞게 화살표를 그리고 [확인]을 누르세요.';$('#s3').textContent='화살표를 보고 알맞은 설명을 고르세요.'},
- init(){T1=Tool($('#c1'),'r1a','r1b',k=>{setC(k==='N'?0:k==='A'?1:2)});T2=Tool($('#c2'),'r2a','r2b');
-  $('#go1').onclick=()=>{const a=T1.ang*Math.PI/180,f=T1.N*70;vx+=Math.cos(a)*f*(T1.py>.5&&T1.px<.3?1:1);vy-=Math.sin(a)*f;moved=true;sTap();$('#s1').className='say';$('#s1').textContent='👉 '+T1.N+' N을 '+dname(T1.ang)+'으로! 크기가 클수록 더 멀리 움직여요.';hud();if(chg.every(x=>x)&&!LAB._c1){LAB._c1=1;sOK();say('3요소 모두 바꿔 봤어요 🎉',3000);confetti(['➡','✨'])}};
-  $('#bk1').onclick=()=>{T1.ox=T1.oy=0;vx=vy=0;sTap()};
+ reset(){chg=[0,0,0];moved=false;['a','b','c'].forEach(k=>$('#f1'+k).textContent='☐');rs1();T1.px=T1.py=.5;mi=0;T2.px=T2.py=.5;showM();q3=0;ok3=0;$('#p3').textContent='0 / 6';$('#t3').textContent='🔍 이 화살표는 어떤 힘일까?';mk3();['#s1','#s2','#s3'].forEach(s=>$(s).className='say');$('#s1').textContent='힘의 크기와 방향을 정하고 [힘 작용!]을 눌러 보세요.';$('#s2').textContent='조건에 맞게 화살표를 그리고 [확인]을 누르세요.';$('#s3').textContent='화살표를 보고 알맞은 설명을 고르세요.'},
+ init(){T1=Tool($('#c1'),'r1a','r1b',k=>{setC(k==='N'?0:k==='A'?1:2)},HF,200);T2=Tool($('#c2'),'r2a','r2b',null,LH,216);
+  $('#go1').onclick=()=>{push1();moved=true;sTap();$('#s1').className='say';$('#s1').textContent='👉 '+T1.N+' N을 '+dname(T1.ang)+'으로! 크기가 클수록 더 빨라지고 더 멀리 움직여요. 작용점이 가운데에서 벗어나면 상자가 돌기도 해요.';hud();if(chg.every(x=>x)&&!LAB._c1){LAB._c1=1;sOK();say('3요소 모두 바꿔 봤어요 🎉',3000);confetti(['➡','✨'])}};
+  $('#bk1').onclick=()=>{rs1();sTap()};
   $('#ck2').onclick=()=>{const m=MS[mi];if(!m)return;const ok=T2.N===m[1]&&T2.ang===m[2]&&Math.abs(T2.px-m[3])<.3&&Math.abs(T2.py-m[4])<.3;if(ok){sOK();mi++;$('#p2').textContent=mi+' / 5';$('#s2').className='say ok';$('#s2').textContent='⭕ 정확해요!';hud();if(mi>=MS.length){say('화살표 그리기 완료 🎉',3000);confetti(['🎯','✨']);$('#t2').textContent='🎉 모든 미션 성공!'}else showM()}else{sNO();$('#s2').className='say bad';$('#s2').textContent='❌ 크기·방향·작용점을 다시 확인해 보세요.'}}},
  frame(dt){step1(dt);if(mode===1)draw1();else if(mode===2)draw2();else if(mode===3)draw3()},
  auto(){chg=[1,1,1];moved=true;['a','b','c'].forEach(k=>$('#f1'+k).textContent='✔');MS.forEach(m=>{setv('#r2a',m[1]);setv('#r2b',m[2]);T2.px=m[3];T2.py=m[4];$('#ck2').click()});for(let k=0;k<6;k++){const o=[...$('#o3').children];const want=`${cur3.N} N, ${dname(cur3.a)}`;o.find(b=>b.textContent===want).click()}hud();return{mi,q3}}};

@@ -492,6 +492,8 @@ const go=()=>{if(!Object.keys(FL).length)return;scan(document.body);let q=new Se
 return G})();
 </script>
 <!-- /RXGFX_1222A -->
+<style>/*OPTK_CSS*/.mode.on.g2{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}.kv2,.fb,.tip,.ban{font-size:clamp(15px,1.12vw,21px)!important}.card.ctl .btn{min-height:54px}
+@media (max-width:980px){.g2 .stagewrap{min-height:min(118vw,78vh)}.g2 .stagewrap canvas{position:absolute;inset:0;width:100%;height:100%}}</style>
 </head><body>
 <header>
   <h1>💧 빛의 굴절 가상실험실</h1>
@@ -582,11 +584,33 @@ const D2R=Math.PI/180,R2D=180/Math.PI;
 function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
   const w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
   if(cv.width!==w*d||cv.height!==h*d){cv.width=w*d;cv.height=h*d}
-  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return {g,w,h,d}}
+  const g=cv.getContext('2d');cv._w=w;cv._h=h;LB=[];g.setTransform(d,0,0,d,0,0);return {g,w,h,d}}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function toast(id,msg,ms){const el=$(id);el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||2800)}
 $('#btnFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 let AC=null;
+/*OPTK 빛·소리 실험 공통 : 큰 글씨(겹치면 비켜서 씀), 실제 광선처럼 보이는 빛줄기, 반사·굴절 세기 계산*/
+const FF='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';let LB=[];
+const KS=g=>{const c=g.canvas;return clamp(Math.min(c._w||600,(c._h||560)*1.08)/560,1,1.72)},TK=(g,s)=>Math.round(Math.min(s*KS(g),Math.max(s,26)));
+function placeT(g,x,y,w,h,pin){const c=g.canvas,m=g.getTransform();if(Math.abs(m.b)>1e-6||m.e||m.f)return[x,y];const W=c._w||9e3,H=c._h||9e3;x=clamp(x,w/2+6,Math.max(w/2+6,W-w/2-6));y=clamp(y,h/2+3,H-h/2-3);let by=y;if(!pin)for(const o of[0,-1,1,-1.6,1.6,-2.3,2.3,-3,3]){const yy=y+o*h;if(yy<h/2+2||yy>H-h/2-2)continue;if(!LB.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2-2&&Math.abs(b[1]-yy)<(b[3]+h)/2-2)){by=yy;break}}LB.push([x,by,w,h]);return[x,by]}
+function outText(g,t,x,y,sz,col,sk){t=String(t);g.textAlign='center';g.textBaseline='middle';const word=/[가-힣A-Za-z]/.test(t),num=/^[\d.\-]+$/.test(t);let s=sz;if(word||/\d/.test(t))s=num?Math.min(sz*KS(g)*.86,22):TK(g,sz);g.font='900 '+s+'px '+FF;if(word){const w=g.measureText(t).width+8;const W=(g.canvas._w||9e3)-14;if(w>W){s*=W/w;g.font='900 '+s+'px '+FF}[x,y]=placeT(g,x,y,Math.min(w,W),s*1.22)}g.lineWidth=Math.max(4,s*.27);g.lineJoin='round';g.strokeStyle=sk||'rgba(15,23,42,.92)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)}
+function pill(g,t,x,y,col,bg){let s=TK(g,14);const W0=(g.canvas._w||9e3)-12;g.font='900 '+s+'px '+FF;s*=Math.min(1,W0/(g.measureText(t).width+s*1.2));g.font='900 '+s+'px '+FF;const w=g.measureText(t).width+s*1.2,h=s*1.75;[x,y]=placeT(g,x,y,w,h);g.fillStyle=bg||'rgba(15,23,42,.93)';rr(g,x-w/2,y-h/2,w,h,h/2);g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke();g.fillStyle=col;g.font='900 '+s+'px '+FF;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+1)}
+function warnBox(g,L,cx,y){const s=TK(g,15);g.font='900 '+s+'px '+FF;const w=Math.min((g.canvas._w||800)-16,Math.max(...L.map(t=>g.measureText(t).width))+36),h=L.length*s*1.4+16;cx=clamp(cx,w/2+8,(g.canvas._w||800)-w/2-8);LB.push([cx,y+h/2,w,h]);g.fillStyle='rgba(127,29,29,.95)';rr(g,cx-w/2,y,w,h,14);g.fill();g.strokeStyle='#fecaca';g.lineWidth=2.5;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 '+s+'px '+FF;L.forEach((t,i)=>g.fillText(t,cx,y+8+s*1.4*(i+.5),w-20))}
+// 빛줄기 : 번짐 + 밝은 심 + 진행 방향으로 흐르는 밝은 마디. al = 세기에 따른 밝기
+function ray(g,x0,y0,x1,y1,col,wd,al,noarrow){const A=al==null?1:al,L=Math.hypot(x1-x0,y1-y0);if(L<1||A<=0)return;const k=Math.sqrt(KS(g)),w=wd*k;g.save();g.lineCap='round';const P=()=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};g.strokeStyle=col;[[w*5,.1],[w*3,.16],[w*1.7,.4]].forEach(q=>{g.lineWidth=q[0];g.globalAlpha=A*q[1];P()});g.globalAlpha=A;g.lineWidth=w;P();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(1,w*.32);P();
+ g.setLineDash([w*3,58*k]);g.lineDashOffset=-(performance.now()*.11*k)%(58*k+w*3);g.strokeStyle='#fff';g.lineWidth=w*.95;g.globalAlpha=A*.75;P();g.setLineDash([]);
+ if(!noarrow&&L>40){const a=Math.atan2(y1-y0,x1-x0),mx=(x0+x1)/2,my=(y0+y1)/2,s=11*k;g.globalAlpha=Math.min(1,A*1.2);g.fillStyle='#fff';g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.moveTo(mx+Math.cos(a)*s*1.2,my+Math.sin(a)*s*1.2);g.lineTo(mx-Math.cos(a-.6)*s,my-Math.sin(a-.6)*s);g.lineTo(mx-Math.cos(a)*s*.35,my-Math.sin(a)*s*.35);g.lineTo(mx-Math.cos(a+.6)*s,my-Math.sin(a+.6)*s);g.closePath();g.fill();g.stroke()}g.restore()}
+// 레이저 포인터
+function laserBody(g,x,y,a,on,z){const k=KS(g)*(z||1);g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);const G=(y0,y1,c)=>{const q=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};g.fillStyle=G(-17,17,['#1f2937','#6b7280','#111827','#030712']);rr(g,-116,-17,96,34,8);g.fill();g.fillStyle=G(-14,14,['#94a3b8','#f1f5f9','#64748b']);rr(g,-24,-13,18,26,3);g.fill();g.fillStyle=G(-9,9,['#334155','#94a3b8','#1e293b']);g.fillRect(-6,-8,7,16);g.fillStyle=on?'#ef4444':'#7f1d1d';rr(g,-44,-21,14,6,3);g.fill();if(on){g.shadowColor='#ff2a2a';g.shadowBlur=18;g.fillStyle='#fff';g.beginPath();g.arc(1,0,4,0,6.3);g.fill();g.shadowBlur=0}g.fillStyle='#fff';g.font='900 15px '+FF;g.textAlign='center';g.textBaseline='middle';if(Math.cos(a)<0){g.translate(-78,0);g.rotate(Math.PI);g.translate(78,0)}g.fillText('레이저',-78,1);g.restore()}
+// 경계면에서 반사되는 비율 (0~1) : 두 편광의 평균
+function reflR(th,n1,n2){const s=n1*Math.sin(th)/n2;if(s>=1)return 1;const c1=Math.cos(th),c2=Math.sqrt(1-s*s),a=(n1*c1-n2*c2)/(n1*c1+n2*c2),b=(n1*c2-n2*c1)/(n1*c2+n2*c1);return(a*a+b*b)/2}
+const pct=v=>v*100<1?'1% 미만':v*100<9.95?(v*100).toFixed(1).replace(/\.0$/,'')+'%':Math.round(v*100)+'%';
+// 각도 그래프 (0~90°) : C 곡선 [[f,색,굵기,이름]], pt 기록점, cur 현재
+function angPlot(g,x,y,w,title,xl,C,pts,cur){const k=w/420,W=420,H=300;LB.push([x+w/2,y+H*k/2,w,H*k]);g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='rgba(255,255,255,.97)';rr(g,0,0,W,H,14);g.fill();g.strokeStyle='#94a3b8';g.lineWidth=2.5;g.stroke();const X=v=>58+v/90*(W-82),Y=v=>H-44-v/90*(H-96);const T=(t,a,b,s,c,al)=>{g.font='900 '+s+'px '+FF;g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=c;g.fillText(t,a,b)};T(title,16,25,21,'#0f172a','left');
+ for(let v=0;v<=90;v+=30){g.strokeStyle='#dbe3ec';g.lineWidth=1.5;g.beginPath();g.moveTo(X(0),Y(v));g.lineTo(X(90),Y(v));g.moveTo(X(v),Y(0));g.lineTo(X(v),Y(90));g.stroke();T(v+'°',50,Y(v),19,'#334155','right');T(v+'°',X(v),Y(0)+17,19,'#334155')}T(xl,X(90),H-9,18,'#334155','right');g.strokeStyle='#0f172a';g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(90));g.lineTo(X(0),Y(0));g.lineTo(X(90),Y(0));g.stroke();
+ C.forEach(c=>{g.strokeStyle=c[1];g.lineWidth=c[2];g.setLineDash(c[4]||[]);g.beginPath();let on=0,lx=0,ly=0;for(let v=0;v<=90;v+=.5){const r=c[0](v);if(r==null)break;lx=X(v);ly=Y(r);on?g.lineTo(lx,ly):g.moveTo(lx,ly);on=1}g.stroke();g.setLineDash([]);if(c[3])T(c[3],c[5],c[6],18,c[1],'left')});
+ pts.forEach(p=>{g.fillStyle='#7c3aed';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(X(p[0]),Y(p[1]),8,0,6.3);g.fill();g.stroke()});if(cur&&cur[1]!=null){g.strokeStyle='#dc2626';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(X(cur[0]),Y(0));g.lineTo(X(cur[0]),Y(cur[1]));g.lineTo(X(0),Y(cur[1]));g.stroke();g.setLineDash([]);g.fillStyle='#dc2626';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(X(cur[0]),Y(cur[1]),10,0,6.3);g.fill();g.stroke()}g.restore()}
+
 function beep(f1,f2,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f1,AC.currentTime);o.frequency.linearRampToValueAtTime(f2,AC.currentTime+d);gn.gain.setValueAtTime(v||.12,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const sOK=()=>{beep(520,880,.22);setTimeout(()=>beep(880,1180,.22),120)},sNO=()=>beep(300,160,.3),sTap=()=>beep(500,700,.08,.08),sBoom=()=>{beep(90,40,.6,.25);setTimeout(()=>beep(70,35,.8,.2),150)};
 let mode=1;
@@ -599,12 +623,8 @@ const S={rec:{a:{},w:{}},m2:new Set(),med:new Set(),g:{hm:false,hh:false,lh:fals
 const MED=[{nm:'물',n:1.33,c:'#38bdf8',ic:'💧'},{nm:'식용유',n:1.47,c:'#facc15',ic:'🛢️'},{nm:'유리',n:1.52,c:'#4ade80',ic:'🪟'},{nm:'다이아몬드',n:2.42,c:'#e879f9',ic:'💎'}];
 const NW=1.33,CRIT=Math.asin(1/NW)*R2D;
 const sTick=()=>beep(660,760,.06,.07);
-function outText(g,t,x,y,sz,col,sk){g.font='900 '+sz+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4.5;g.lineJoin='round';g.strokeStyle=sk||'rgba(15,23,42,.9)';g.strokeText(t,x,y);g.fillStyle=col||'#fff';g.fillText(t,x,y)}
 function wedge(g,O,rad,a0,a1,fill,stroke){let dl=a1-a0;while(dl>Math.PI)dl-=2*Math.PI;while(dl<-Math.PI)dl+=2*Math.PI;g.beginPath();g.moveTo(O.x,O.y);g.arc(O.x,O.y,rad,a0,a0+dl,dl<0);g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=2.5;g.stroke()}
 function midAng(a0,a1){let d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a0+d/2}
-function ray(g,x0,y0,x1,y1,col,wd,al,noarrow){g.save();g.lineCap='round';g.globalAlpha=al==null?1:al;g.shadowColor=col;g.shadowBlur=14;g.strokeStyle=col;g.lineWidth=wd+3;g.globalAlpha=(al==null?1:al)*.4;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
-  g.globalAlpha=al==null?1:al;g.shadowBlur=6;g.lineWidth=wd;g.stroke();g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(1,wd*.35);g.stroke();
-  if(!noarrow){const mx=(x0+x1)/2,my=(y0+y1)/2,an=Math.atan2(y1-y0,x1-x0);g.fillStyle='#fff';g.globalAlpha=(al==null?1:al)*.95;g.beginPath();g.moveTo(mx+Math.cos(an)*10,my+Math.sin(an)*10);g.lineTo(mx-Math.cos(an-.6)*11,my-Math.sin(an-.6)*11);g.lineTo(mx-Math.cos(an+.6)*11,my-Math.sin(an+.6)*11);g.closePath();g.fill()}g.restore()}
 function snell(th1,n1,n2){const s=n1*Math.sin(th1)/n2;return s>1+1e-9?null:Math.asin(Math.min(1,s))}
 /* 눈(E)에서 물속 점(Q)을 볼 때: 수면(y=yw)에서 꺾이는 점 P와 보이는 위치(허상) 계산 */
 function refrView(Q,E,yw,n){const hh=Q.y-yw,H=yw-E.y;if(hh<=0||H<=0)return null;
@@ -612,8 +632,6 @@ function refrView(Q,E,yw,n){const hh=Q.y-yw,H=yw-E.y;if(hh<=0||H<=0)return null;
   const sg=Math.sign(dx),f=xp=>{const a=Math.abs(xp-Q.x),b=Math.abs(E.x-xp);return b/Math.hypot(b,H)-n*a/Math.hypot(a,hh)};
   let lo=Q.x,hi=E.x;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}
   const xp=(lo+hi)/2,P={x:xp,y:yw},ya=P.y+(P.y-E.y)*(Q.x-P.x)/(P.x-E.x);return {P,app:{x:Q.x,y:ya}}}
-const pill=(g,t,x,y,col)=>{g.font='900 13px sans-serif';const w=g.measureText(t).width+14;g.fillStyle='rgba(15,23,42,.88)';rr(g,x-w/2,y-12,w,24,12);g.fill();g.strokeStyle=col;g.lineWidth=2;g.stroke();g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)};
-
 /* ═════════ 모드 ①: 수조 레이저 굴절 ═════════ */
 const M1={a:40,side:-1,dir:'a',smoke:true,normal:true,proto:true,straight:true,refl:true,drag:false,snap:-1};
 const PRE=[0,20,40,60,80];
@@ -633,11 +651,11 @@ function scene1(dt,t){const cv=$('#c1'),{g,w,h}=fit(cv),G=geo1(w,h),{O,R}=G,{th,
   outText(g,sm?'🌫 향 연기가 가득한 공기':'공기',G.tx+90,G.ty+22,14,'#e2e8f0');outText(g,sm?'🥛 우유 탄 물 (n=1.33)':'💧 물 (n=1.33)',G.tx+105,G.ty+G.th-22,14,'#0c4a6e','rgba(255,255,255,.85)');
   // 유리 + 수면
   g.strokeStyle='rgba(226,242,255,.8)';g.lineWidth=5;g.strokeRect(G.tx,G.ty,G.tw,G.th);g.strokeStyle='rgba(125,211,252,.95)';g.lineWidth=3;g.beginPath();g.moveTo(G.tx,O.y);g.lineTo(G.tx+G.tw,O.y);g.stroke();
-  outText(g,'수면 (경계면)',G.tx+G.tw-70,O.y-14,13,'#bae6fd');
+  if(w>480)outText(g,'수면 (경계면)',G.tx+G.tw-70,O.y-14,13,'#bae6fd');
   // 각도기(원)
   if(M1.proto){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(O.x,O.y,R,0,6.2832);g.stroke();g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.beginPath();g.arc(O.x,O.y,R*.62,0,6.2832);g.stroke();
     for(const sy of [-1,1])for(let d=-90;d<=90;d+=5){const m10=d%10===0,len=m10?15:8,sx=Math.sin(d*D2R),cy=sy*Math.cos(d*D2R);g.strokeStyle='rgba(255,255,255,'+(m10?.95:.55)+')';g.lineWidth=m10?2:1;g.beginPath();g.moveTo(O.x+sx*R,O.y+cy*R);g.lineTo(O.x+sx*(R-len),O.y+cy*(R-len));g.stroke();
-      if(m10&&Math.abs(d)<=80&&d!==0)outText(g,Math.abs(d),O.x+sx*(R-29),O.y+cy*(R-29),clamp(R*.06,11,14),'#e0f2fe','rgba(15,23,42,.7)')}
+      if(m10&&(R>120||d%20===0)&&Math.abs(d)<=80&&d!==0)outText(g,Math.abs(d),O.x+sx*(R-29),O.y+cy*(R-29),clamp(R*.06,11,14),'#e0f2fe','rgba(15,23,42,.7)')}
     outText(g,'0',O.x+13,O.y-R+29,12,'#e0f2fe');outText(g,'0',O.x+13,O.y+R-29,12,'#e0f2fe')}
   // 법선
   if(M1.normal){g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2;g.setLineDash([9,7]);g.beginPath();g.moveTo(O.x,G.ty+8);g.lineTo(O.x,G.ty+G.th-8);g.stroke();g.setLineDash([]);outText(g,'법선',O.x+(a<14&&s>0?-26:26),G.ty+22,15,'#fff')}
@@ -656,17 +674,18 @@ function scene1(dt,t){const cv=$('#c1'),{g,w,h}=fit(cv),G=geo1(w,h),{O,R}=G,{th,
   // 광선
   const tI=Math.hypot(L.x-O.x,L.y-O.y);
   ray(g,L.x,L.y,O.x,O.y,col,4,vis);
-  if(M1.refl&&a>.5&&d2){const tt=toWall(O,dr,G);g.save();g.strokeStyle='rgba(255,170,170,.8)';g.lineWidth=2.5;g.setLineDash([3,7]);g.beginPath();g.moveTo(O.x,O.y);g.lineTo(O.x+dr.x*tt*.9,O.y+dr.y*tt*.9);g.stroke();g.restore();outText(g,'부분 반사(약함)',O.x+dr.x*Math.min(tt*.9,R*1.3)+(s>0?-6:6),O.y+dr.y*Math.min(tt*.9,R*1.3)+(w2?14:-14),11,'#fecaca')}
-  if(d2){const tt=toWall(O,d2,G);ray(g,O.x,O.y,O.x+d2.x*tt,O.y+d2.y*tt,col,4,vis);
+  const Rf=reflR(th,n1,n2);if(M1.refl&&d2&&a>.5){const tt=toWall(O,dr,G);ray(g,O.x,O.y,O.x+dr.x*tt,O.y+dr.y*tt,col,3,(.16+.84*Math.sqrt(Rf))*vis);outText(g,'반사 '+pct(Rf),O.x+dr.x*Math.min(tt*.86,R*1.32),O.y+dr.y*Math.min(tt*.86,R*1.32),15,'#fecaca');outText(g,'굴절 '+pct(1-Rf),O.x+d2.x*R*1.36+(d2.x>=0?-1:1)*62*KS(g),O.y+d2.y*R*1.36+10,15,'#bbf7d0')}
+  if(d2){const tt=toWall(O,d2,G);ray(g,O.x,O.y,O.x+d2.x*tt,O.y+d2.y*tt,col,4,vis*Math.max(.25,Math.sqrt(1-Rf)));
     g.fillStyle='#fff';g.beginPath();g.arc(O.x+d2.x*tt,O.y+d2.y*tt,sm?5:9,0,6.2832);g.fill();g.globalAlpha=.6;g.fillStyle='#ff3030';g.beginPath();g.arc(O.x+d2.x*tt,O.y+d2.y*tt,sm?9:15,0,6.2832);g.fill();g.globalAlpha=1}
   else{const tt=toWall(O,dr,G);ray(g,O.x,O.y,O.x+dr.x*tt,O.y+dr.y*tt,col,4,vis);
-    g.fillStyle='rgba(127,29,29,.94)';rr(g,w/2-190,G.ty+34,380,44,12);g.fill();g.strokeStyle='#fecaca';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='900 15px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🚫 입사각이 임계각(약 '+CRIT.toFixed(1)+'°)보다 커서',w/2,G.ty+47);g.fillText('물 밖으로 못 나오고 전부 반사돼요 (전반사)',w/2,G.ty+66)}
+    warnBox(g,['입사각이 임계각(약 '+CRIT.toFixed(1)+'°)보다 커서','물 밖으로 못 나오고 전부 반사돼요 (전반사)'],G.tx+G.tw*.69,G.ty+38*KS(g))}
   g.fillStyle='#fff';g.beginPath();g.arc(O.x,O.y,6,0,6.2832);g.fill();
   if(!sm)outText(g,'🌫 향 연기와 우유를 넣으면 빛줄기가 보여요! (산란)',w/2,h-G.th*.04-8,14,'#fde68a');
   if(a<.5)outText(g,'수직 입사 → 꺾이지 않고 직진!',O.x+w*.2,O.y+(w2?-1:1)*R*.55,clamp(R*.06,13,17),'#fde68a');
+  if(w>560){const gw=Math.min(w*.31,300),gx=s<0?G.tx+12:G.tx+G.tw-gw-12,gy=w2?G.ty+36*KS(g):G.ty+G.th-gw*.714-34*KS(g);angPlot(g,gx,gy,gw,'굴절각 - 입사각','입사각',[[v=>v,'#94a3b8',2.5,'',[7,6]],[v=>snell(v*D2R,1,NW)*R2D,w2?'#93c5fd':'#2563eb',w2?3:6,'공기→물',null,250,206],[v=>{const q=snell(v*D2R,NW,1);return q==null?null:q*R2D},w2?'#ea580c':'#fdba74',w2?6:3,'물→공기',null,130,72]],PRE.map((p,i)=>[p,parseFloat(S.rec[w2?'w':'a'][i])]).filter(p=>!isNaN(p[1])),[a,t2==null?null:t2*R2D])}
   // 레이저 본체
-  g.save();g.translate(L.x,L.y);g.rotate(Math.atan2(O.y-L.y,O.x-L.x));g.fillStyle='#0b0b0f';rr(g,-110,-17,104,34,6);g.fill();g.fillStyle='#475569';g.fillRect(-60,-17,8,34);g.fillStyle='#1f2937';g.fillRect(-6,-9,6,18);g.fillStyle='#ff4040';g.beginPath();g.arc(-2,0,4.5,0,6.2832);g.fill();g.fillStyle='#e5e7eb';g.font='800 12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('레이저',-58,0);g.restore();
-  g.strokeStyle='rgba(250,204,21,'+(M1.drag?1:.55+.35*Math.sin(t*4))+')';g.lineWidth=3.5;g.setLineDash([5,5]);g.beginPath();g.arc(L.x,L.y,30,0,6.2832);g.stroke();g.setLineDash([]);
+  laserBody(g,L.x,L.y,Math.atan2(O.y-L.y,O.x-L.x),true);
+  g.strokeStyle='rgba(250,204,21,'+(M1.drag?1:.55+.35*Math.sin(t*4))+')';g.lineWidth=3.5;g.setLineDash([5,5]);g.beginPath();g.arc(L.x,L.y,34*KS(g),0,6.2832);g.stroke();g.setLineDash([]);
   hud1(t2,n1,n2)}
 function hud1(t2,n1,n2){const a=Math.round(M1.a),w2=M1.dir==='w';$('#h1').textContent=a+'°';
   if(t2==null){$('#h2').textContent='전반사';$('#h3').textContent='–'}else{const d=t2*R2D;$('#h2').textContent=d.toFixed(1)+'°';$('#h3').textContent=Math.abs(M1.a-d).toFixed(1)+'°'}
@@ -777,7 +796,7 @@ function sceneB(g,w,h,dt,t){const G=geoB(w,h),{xl,xr,yt,yb,yw,E}=G,sub=M2.s;
     const v=refrView(Tt,E,yw,NW);
     if(M2.virtB&&v){ray(g,Tt.x,Tt.y,v.P.x,v.P.y,'#d97706',2.5,.95,true);ray(g,v.P.x,v.P.y,E.x-(E.x-v.P.x)*24/Math.hypot(E.x-v.P.x,E.y-v.P.y),E.y-(E.y-v.P.y)*24/Math.hypot(E.x-v.P.x,E.y-v.P.y),'#d97706',2.5,.95);
       g.save();g.strokeStyle='#2563eb';g.lineWidth=2.5;g.setLineDash([3,6]);g.beginPath();g.moveTo(v.P.x,v.P.y);g.lineTo(v.app.x,v.app.y);g.stroke();g.restore();outText(g,'보이는 빨대 끝(허상)',v.app.x+6,v.app.y-18,13,'#1d4ed8','rgba(255,255,255,.95)')}
-    outText(g,'⚠ 수면에서 꺾여 보이고 굵어 보여요',w*.5,h*.945,clamp(w*.024,13,18),'#be123c','rgba(255,255,255,.95)');
+    outText(g,'⚠ 수면에서 꺾여 보이고 굵어 보여요',w*.5,h*.945,clamp(w*.032,13,24),'#be123c','rgba(255,255,255,.95)');
     const sg='B1'+M2.ang+M2.virtB;if(sg!==info2sig){info2sig=sg;$('#info2').innerHTML='🥤 물속 빨대에서 나온 빛은 수면에서 <b>꺾여(굴절)</b> 눈에 들어와요. 눈은 빛이 직진해 왔다고 느껴서 물속 부분이 <b>실제보다 위쪽(얕은 곳)</b>에 있는 것처럼 보여요. 그래서 수면에서 빨대가 <b>꺾여 보여요</b>. (물과 컵이 볼록렌즈 역할을 해서 <b>굵어 보이기</b>도 해요.)<br>👁 <b>관찰 각도</b>를 바꾸면 꺾임이 달라져요.';$('#ban2').innerHTML='⭐ 물속 빨대는 위로 떠올라 <b>짧고 꺾여</b> 보여요 (눈 각도 '+M2.ang+'°)'}}
   else{ // 물개
     const sx=.30*w,base=[{c:{x:sx+.11*w,y:yw+.16*h},rx:.13*w,ry:.058*h,rot:-.18},{c:{x:sx-.015*w,y:yw+.035*h},rx:.05*w,ry:.07*h,rot:.55},{c:{x:sx-.02*w,y:yw-.055*h},rx:.036*w,ry:.036*h,rot:.1}];
@@ -791,7 +810,7 @@ function sceneB(g,w,h,dt,t){const G=geoB(w,h),{xl,xr,yt,yb,yw,E}=G,sub=M2.s;
     drawGlass();outText(g,'🦭 보이는 물개',sx+.11*w,yw+.07*h,14,'#1e293b','rgba(255,255,255,.95)');
     const q=shapes[0][12],v=refrView(q,E,yw,NW);
     if(M2.virtB&&v){ray(g,q.x,q.y,v.P.x,v.P.y,'#d97706',2.5,.95,true);ray(g,v.P.x,v.P.y,E.x-(E.x-v.P.x)*24/Math.hypot(E.x-v.P.x,E.y-v.P.y),E.y-(E.y-v.P.y)*24/Math.hypot(E.x-v.P.x,E.y-v.P.y),'#d97706',2.5,.95);g.save();g.strokeStyle='#2563eb';g.lineWidth=2.5;g.setLineDash([3,6]);g.beginPath();g.moveTo(v.P.x,v.P.y);g.lineTo(v.app.x,v.app.y);g.stroke();g.restore();g.fillStyle='#2563eb';g.beginPath();g.arc(v.app.x,v.app.y,6,0,6.2832);g.fill();outText(g,'허상',v.app.x+26,v.app.y,13,'#1d4ed8','rgba(255,255,255,.95)')}
-    outText(g,'⚠ 물속 몸통이 위로 떠올라 짧아 보여요',w*.5,h*.945,clamp(w*.024,13,18),'#be123c','rgba(255,255,255,.95)');
+    outText(g,'⚠ 물속 몸통이 위로 떠올라 짧아 보여요',w*.5,h*.945,clamp(w*.032,13,24),'#be123c','rgba(255,255,255,.95)');
     const sg='B2'+M2.ang+M2.virtB;if(sg!==info2sig){info2sig=sg;$('#info2').innerHTML='🦭 수족관 물개를 위에서 비스듬히 보면, 물속 몸통에서 나온 빛이 수면에서 <b>꺾여</b> 눈에 들어와요. 눈은 직진해 온 줄 알아서 물속 몸통이 <b>실제보다 위쪽</b>에 있는 것처럼 보이고, 몸이 <b>짧아져</b> 머리와 몸이 어긋난 듯한 <b>착시</b>가 생겨요.<br>👁 <b>관찰 각도</b>를 바꿔 보세요.';$('#ban2').innerHTML='⭐ 물속 몸통이 떠올라 보여서 물개의 모습이 <b>달라 보여요</b> (눈 각도 '+M2.ang+'°)'}}
 }
 function scene2(dt,t){const cv=$('#c2'),{g,w,h}=fit(cv);
@@ -847,14 +866,14 @@ function sceneCmp(g,w,h,t){const O={x:w*.5,y:h*.46},R=Math.min(w*.30,h*.34),th=M
   ray(g,L.x,L.y,O.x,O.y,'#ff3030',4,1);
   // 모든 매질
   const ends=[];MED.forEach((md,k)=>{const t2=snell(th,1,md.n),sel=k===M3.m,d2={x:Math.sin(t2),y:Math.cos(t2)},len=R*1.22;const ex=O.x+d2.x*len,ey=O.y+d2.y*len;
-    if(!sel){g.save();g.strokeStyle=md.c;g.globalAlpha=.85;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(O.x,O.y);g.lineTo(ex,ey);g.stroke();g.restore()}ends.push([k,ex,ey,t2])});
-  {const e=ends[M3.m];ray(g,O.x,O.y,e[1],e[2],m.c,5,1);const t2=e[3];wedge(g,O,R*.5,-Math.PI/2,aL,'rgba(59,130,246,.42)','#60a5fa');const aO=Math.atan2(Math.cos(t2),Math.sin(t2));wedge(g,O,R*.42,Math.PI/2,aO,'rgba(34,197,94,.42)',m.c)}
+    if(!sel){g.save();g.strokeStyle=md.c;g.globalAlpha=.8;g.lineWidth=2.5;g.setLineDash([9,7]);g.beginPath();g.moveTo(O.x,O.y);g.lineTo(ex,ey);g.stroke();g.restore()}ends.push([k,ex,ey,t2])});
+  {const e=ends[M3.m];ray(g,O.x,O.y,e[1],e[2],'#ff3030',4.5,Math.sqrt(1-reflR(th,1,m.n)));{const q=reflR(th,1,m.n);ray(g,O.x,O.y,O.x+Math.sin(th)*R*1.15,O.y-Math.cos(th)*R*1.15,'#ff3030',3,.16+.84*Math.sqrt(q));outText(g,'반사 '+pct(q),O.x+Math.sin(th)*R*1.22,O.y-Math.cos(th)*R*1.22,15,'#fecaca')}const t2=e[3];wedge(g,O,R*.5,-Math.PI/2,aL,'rgba(59,130,246,.42)','#60a5fa');const aO=Math.atan2(Math.cos(t2),Math.sin(t2));wedge(g,O,R*.42,Math.PI/2,aO,'rgba(34,197,94,.42)',m.c)}
   ends.forEach(([k,ex,ey,t2])=>{const md=MED[k];const px=clamp(ex+14,70,w-70),py=clamp(ey+(k%2?20:-4)+k*6,O.y+16,h-16);pill(g,md.nm+' '+(t2*R2D).toFixed(1)+'°',px+(px>w-120?-40:20),py,md.c)});
   g.fillStyle='#fff';g.beginPath();g.arc(O.x,O.y,6,0,6.2832);g.fill();
   outText(g,'θ₁ '+M3.th+'°',O.x-Math.sin(th/2)*(R*.5+38),O.y-Math.cos(th/2)*(R*.5+38),15,'#93c5fd');
-  g.save();g.translate(L.x,L.y);g.rotate(Math.atan2(O.y-L.y,O.x-L.x));g.fillStyle='#0b0b0f';rr(g,-110,-17,104,34,6);g.fill();g.fillStyle='#ff4040';g.beginPath();g.arc(-2,0,4.5,0,6.2832);g.fill();g.fillStyle='#e5e7eb';g.font='800 12px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('레이저',-58,0);g.restore();
-  g.strokeStyle='rgba(250,204,21,'+(.55+.35*Math.sin(t*4))+')';g.lineWidth=3.5;g.setLineDash([5,5]);g.beginPath();g.arc(L.x,L.y,30,0,6.2832);g.stroke();g.setLineDash([]);
-  outText(g,'굴절률이 클수록 → 법선 쪽으로 더 많이 꺾여요',w/2,h-18,clamp(w*.024,13,18),'#fde68a');
+  laserBody(g,L.x,L.y,Math.atan2(O.y-L.y,O.x-L.x),true);
+  g.strokeStyle='rgba(250,204,21,'+(.55+.35*Math.sin(t*4))+')';g.lineWidth=3.5;g.setLineDash([5,5]);g.beginPath();g.arc(L.x,L.y,34*KS(g),0,6.2832);g.stroke();g.setLineDash([]);
+  outText(g,'굴절률이 클수록 → 법선 쪽으로 더 많이 꺾여요',w/2,h-18,clamp(w*.032,13,24),'#fde68a');
   const sg=M3.th+'|'+M3.m;if(sg!==tb3sig){tb3sig=sg;$('#th3v').textContent=M3.th+'°';
     $('#tb3').innerHTML='<table class="dt"><tr><th>매질</th><th>n</th><th>속력(×10⁸)</th><th>굴절각</th><th>꺾인 각도</th></tr>'+MED.map((md,k)=>{const t2=snell(th,1,md.n)*R2D;return `<tr style="${k===M3.m?'background:#fef9c3;':''}"><td style="color:#0f172a">${md.ic} ${md.nm}</td><td>${md.n.toFixed(2)}</td><td>${(3/md.n).toFixed(2)}</td><td style="color:#15803d">${t2.toFixed(1)}°</td><td>${(M3.th-t2).toFixed(1)}°</td></tr>`}).join('')+'</table>'}}
 let tb3sig='';
@@ -877,9 +896,9 @@ function sceneFish(g,w,h,dt,t){const {yS,S:SH}=gF(w,h),md=MED[M3.m],n=md.n;if(!M
   outText(g,'🧑‍🦱',SH.x,SH.y,44);outText(g,'나 (관찰자)',SH.x,SH.y+36,13,'#0f172a','rgba(255,255,255,.9)');
   // 물고기: 보이는 위치
   const flip=Math.sin(t*1.3)>0?1:-1;
-  g.save();g.translate(Fa.x,Fa.y);g.scale(-1,1);g.font='46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🐟',0,0);g.restore();
+  g.save();g.translate(Fa.x,Fa.y);g.scale(-1,1);g.font='46px '+FF;g.textAlign='center';g.textBaseline='middle';g.fillText('🐟',0,0);g.restore();
   outText(g,'👁 보이는 물고기',Fa.x,Fa.y-34,13,'#fff');
-  if(M3.reveal||(M3.shot&&M3.shot.t>=1)){g.save();g.globalAlpha=.6;g.translate(F.x,F.y);g.scale(-1,1);g.font='46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🐟',0,0);g.restore();g.strokeStyle='#fde047';g.lineWidth=3;g.setLineDash([5,5]);g.beginPath();g.arc(F.x,F.y,26,0,6.2832);g.stroke();g.setLineDash([]);outText(g,'실제 위치',F.x,F.y+38,13,'#fde047');
+  if(M3.reveal||(M3.shot&&M3.shot.t>=1)){g.save();g.globalAlpha=.6;g.translate(F.x,F.y);g.scale(-1,1);g.font='46px '+FF;g.textAlign='center';g.textBaseline='middle';g.fillText('🐟',0,0);g.restore();g.strokeStyle='#fde047';g.lineWidth=3;g.setLineDash([5,5]);g.beginPath();g.arc(F.x,F.y,26,0,6.2832);g.stroke();g.setLineDash([]);outText(g,'실제 위치',F.x,F.y+38,13,'#fde047');
     g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.setLineDash([3,5]);g.beginPath();g.moveTo(Fa.x,Fa.y+22);g.lineTo(F.x,F.y-24);g.stroke();g.setLineDash([])}
   // 조준
   const shot=M3.shot;
@@ -890,7 +909,7 @@ function sceneFish(g,w,h,dt,t){const {yS,S:SH}=gF(w,h),md=MED[M3.m],n=md.n;if(!M
     for(let i=1;i<pts.length;i++){const sl=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(rem>=sl){cur.push(pts[i]);rem-=sl}else{const k=rem/sl;cur.push({x:pts[i-1].x+(pts[i].x-pts[i-1].x)*k,y:pts[i-1].y+(pts[i].y-pts[i-1].y)*k});break}}
     if(shot.wp==='laser'){g.save();g.lineCap='round';g.lineJoin='round';g.shadowColor='#ff2a2a';g.shadowBlur=14;g.strokeStyle='#ff3030';g.lineWidth=5;g.beginPath();cur.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.shadowBlur=0;g.strokeStyle='#fff';g.lineWidth=1.8;g.stroke();g.restore()}
     else{const e=cur[cur.length-1],p=cur[cur.length-2]||cur[0],an=Math.atan2(e.y-p.y,e.x-p.x);g.save();g.strokeStyle='#1e293b';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(cur[0].x,cur[0].y);g.lineTo(e.x,e.y);g.stroke();g.strokeStyle='#94a3b8';g.lineWidth=2;g.stroke();g.translate(e.x,e.y);g.rotate(an);g.fillStyle='#475569';g.beginPath();g.moveTo(14,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.closePath();g.fill();g.restore()}
-    if(shot.t>=1){if(shot.hit){g.font='60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('💥',F.x,F.y);outText(g,'명중! 🎉',w/2,yS-40,clamp(w*.04,20,34),'#fde047')}else outText(g,'빗나갔어요! ✖',w/2,yS-40,clamp(w*.04,20,34),'#fecaca');
+    if(shot.t>=1){if(shot.hit){g.font='60px '+FF;g.textAlign='center';g.textBaseline='middle';g.fillText('💥',F.x,F.y);outText(g,'명중! 🎉',w/2,yS-40,clamp(w*.04,20,34),'#fde047')}else outText(g,'빗나갔어요! ✖',w/2,yS-40,clamp(w*.04,20,34),'#fecaca');
       if(!shot.done){shot.done=true;finishShot(shot)}}}
   else outText(g,M3.wp==='harp'?'🔱 작살 (직진)':'🔦 레이저 (굴절)',w/2,yS-34,clamp(w*.03,15,22),'#0f172a','rgba(255,255,255,.9)')}
 function fire(){if(M3.shot)return;const cv=$('#c3'),r=cv.getBoundingClientRect(),w=r.width,h=r.height,{yS,S:SH}=gF(w,h),n=MED[M3.m].n,A=M3.aim,F=M3.F;
