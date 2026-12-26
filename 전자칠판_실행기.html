@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="author" content="교사 이항주"><meta name="rights" content="공교육을 위한 비영리 목적으로 만든 자료입니다. 영리 목적으로 사용할 수 없습니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>전자칠판 실행기 · 가상실험 전체화면 보기</title>
 <style>
@@ -80,6 +80,10 @@ html #dock{gap:3px;padding:4px}
 html #zoomV{font-size:11.5px!important}
 }
 </style>
+<style id="poe1227">/*POE1227*/#poe{width:min(900px,92vw);margin:0 auto 2vh}#poe h2,#poeO h2{font-size:clamp(20px,3.1vh,40px);font-weight:900;line-height:1.35;margin:0 0 1.4vh;color:#fde68a;word-break:keep-all}#poe .ab,#poeO .ab{display:grid;grid-template-columns:1fr 1fr;gap:12px}#poe .ab button,#poeO .ab div{min-height:64px;border-radius:16px;border:3px solid #38bdf8;background:#13233f;color:#fff;font-weight:800;font-size:clamp(18px,2.6vh,32px);line-height:1.3;font-family:inherit;padding:8px 14px;cursor:pointer;word-break:keep-all}#poe .ab .on{background:#0369a1;border-color:#fff}#poe small{display:block;margin-top:8px;color:#cbd5e1;font-size:clamp(14px,1.9vh,22px)}
+#poeO{position:fixed;inset:0;z-index:2147483000;background:rgba(5,10,25,.94);display:none;align-items:center;justify-content:center;padding:4vh 4vw;color:#fff;text-align:center;overflow:auto}#poeO.on{display:flex}#poeO>div{width:min(1100px,100%)}#poeO .ab div{cursor:default;display:flex;align-items:center;justify-content:center;gap:8px}#poeO.rv .ab .ok{background:#14532d;border-color:#4ade80}#poeO.rv .ab .no{opacity:.45}#poeO .ex{visibility:hidden;font-size:clamp(18px,2.7vh,34px);font-weight:700;color:#bbf7d0;margin:2vh 0;line-height:1.45;word-break:keep-all}#poeO.rv .ex{visibility:visible}#poeO .q2{background:#422006;border:3px solid #f59e0b;border-radius:20px;padding:2vh 2vw;font-size:clamp(20px,3vh,38px);font-weight:900;color:#fde68a;line-height:1.4;word-break:keep-all}#poeO .rw{display:flex;gap:12px;justify-content:center;margin-top:2.4vh;flex-wrap:wrap}#poeO .rw button{min-height:60px;padding:0 26px;border-radius:16px;border:2px solid #475569;background:#1e293b;color:#fff;font-weight:900;font-size:clamp(18px,2.4vh,28px);line-height:1;font-family:inherit;cursor:pointer}#poeO .rw .g{background:#16a34a;border-color:#4ade80}
+@media(max-width:600px){#poe .ab,#poeO .ab{grid-template-columns:1fr;gap:8px}#poe .ab button,#poeO .ab div{min-height:56px}#start p{display:none}}
+@media(max-height:560px){#start p,#poe small{display:none}#poe .ab button{min-height:56px}#start h1{margin:4px 0}#start .row{margin-top:8px}}</style>
 </head>
 <body>
 <div id="frameBox"><iframe id="frame" title="가상실험" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe></div>
@@ -88,6 +92,7 @@ html #zoomV{font-size:11.5px!important}
   <div class="tag">🖥 전자칠판 실행기</div>
   <h1 id="sTitle">가상실험</h1>
   <p>화면을 크게 켜고 학생들이 한눈에 볼 수 있게 시작해요.<br>시작한 뒤에는 오른쪽 아래의 <b style="color:#fde68a">조작 버튼</b>으로 확대·축소·QR을 쓸 수 있어요.</p>
+  <div id="poe" hidden></div>
   <div class="row"><button class="big" id="goFs">▶ 전체화면으로 시작</button></div>
   <div class="row"><button class="sub" id="goNo">전체화면 없이 시작</button><a class="sub" id="goBack" href="./가상실험실_서랍.html" style="display:inline-flex;align-items:center;text-decoration:none">🔬 서랍으로 돌아가기</a></div>
 </section>
@@ -96,6 +101,7 @@ html #zoomV{font-size:11.5px!important}
   <button id="bFs" title="전체화면 켜기/끄기">⛶ 전체화면</button>
   <button id="bZm" title="화면 축소">－</button><span id="zoomV">100%</span><button id="bZp" title="화면 확대">＋</button>
   <button id="bRe" title="실험을 처음부터 다시 시작">⟲ 처음부터</button>
+  <button id="bPoe" title="게임이 끝나면 예상을 확인하고 설명해요" hidden>📝 정리</button>
   <button id="bQr" title="학생용 QR코드 크게 보기">📱 QR</button>
   <a id="bHome" href="./가상실험실_서랍.html" title="가상실험실 서랍으로">🔬 서랍</a>
   <button id="bFold" title="버튼 접기">▾</button>
@@ -2465,10 +2471,15 @@ function note(t){const e=$('#note');e.textContent=t;e.classList.add('on');clearT
 function layout(){const z=zoom,box=$('#frameBox');box.style.width=(100/z)+'vw';box.style.height=(100/z)+'vh';box.style.transform='scale('+z+')';$('#zoomV').textContent=Math.round(z*100)+'%';}
 function setZoom(z){zoom=Math.max(.6,Math.min(ZMAX,Math.round(z*20)/20));layout();try{localStorage.setItem(ZKEY,String(zoom));}catch(e){}}
 $('#sTitle').textContent=T;document.title='전자칠판 · '+T;
+/* 예상 → 게임 → 설명 */
+{const Q={"회로테트리스.html":["전지에 전구를 이은 회로에서 도선 한 곳이 끊어지면?",["전구가 조금 어두워진다","전류가 흐르지 않아 꺼진다"],1,"전류는 끊긴 곳 없이 이어진 닫힌 회로에서만 흘러요.","줄이 지워졌을 때의 공통점을 ‘닫힌 회로’를 넣어 말해 보세요."],"공유결합_테트리스.html":["산소 원자 1개가 안정해지려면 수소 원자 몇 개와 결합할까?",["1개","2개"],1,"산소는 전자 2개가 모자라서 수소 2개와 전자쌍을 하나씩 공유해요. 그래서 물은 H₂O예요.","탄소가 수소 4개와 결합하는 까닭을 ‘전자쌍’을 넣어 말해 보세요."],"이온결합_할리갈리.html":["Mg²⁺ 1개와 Cl⁻로 전하의 합을 0으로 만들려면 Cl⁻는 몇 개?",["1개","2개"],1,"(＋2) ＋ (－1)×2 = 0이에요. 그래서 염화 마그네슘은 MgCl₂예요.","종을 쳐야 했던 카드 짝 하나를 골라 화학식으로 써 보세요."],"멘델유전_메모리게임.html":["둥근 완두(Rr)끼리 교배하면 주름진 완두가 나올 수 있을까?",["나올 수 없다","나올 수 있다"],1,"Rr끼리 교배하면 rr이 이론적으로 4개 가운데 1개꼴로 나와요.","유전자형이 달라도 표현형이 같은 예를 하나 말해 보세요."],"대포게임.html":["공기 저항이 없을 때, 땅에서 같은 빠르기로 쏘면 더 멀리 가는 각도는?",["45°","60°"],0,"45°일 때 떠 있는 시간과 가로 빠르기가 알맞게 어울려 가장 멀리 가요.","날아가는 동안 가로 빠르기와 세로 빠르기가 각각 어떻게 변했는지 말해 보세요."],"전하_벽돌깨기.html":["(＋)전하를 띤 공이 (＋)전하를 띤 벽돌에 다가가면?",["끌려간다","밀려난다"],1,"같은 종류의 전하 사이에는 서로 밀어내는 척력이 작용해요.","공의 전하를 바꾼 까닭을 ‘인력’이나 ‘척력’을 넣어 말해 보세요."],"빛_벽돌깨기.html":["빛이 거울에 입사각 30°로 들어가면 반사각은?",["30°","60°"],0,"입사각과 반사각의 크기는 언제나 같아요. 두 각은 거울이 아니라 법선에서 재요.","거울을 기울이면 빛이 나가는 방향이 어떻게 달라졌는지 그려서 설명해 보세요."],"중력_벽돌깨기.html":["같은 크기의 힘을 줄 때 속력이 더 크게 변하는 공은?",["질량이 큰 공","질량이 작은 공"],1,"같은 힘이라면 질량이 작을수록 속력이 더 크게 변해요.","행성을 바꾸었을 때 공의 움직임이 달라진 까닭을 말해 보세요."],"BTB_중화_버블슈터.html":["산과 염기가 꼭 맞게 반응해 중성이 되면 BTB 용액의 색은?",["초록색","파란색"],0,"BTB 용액은 산성에서 노란색, 중성에서 초록색, 염기성에서 파란색이에요.","H⁺와 OH⁻가 만나 무엇이 되었는지 말해 보세요."],"적혈구_순환_팩맨.html":["온몸을 돌고 심장으로 돌아온 혈액이 다음에 가는 곳은?",["폐","다시 온몸"],0,"이산화 탄소가 많아진 혈액은 폐로 가서 산소를 받아 와요.","산소를 받은 곳과 준 곳을 차례대로 말해 보세요."],"별과_우주_스페이스엔진_탐사_쉬운판.html":["붉은색 별과 푸른색 별 가운데 표면 온도가 더 높은 별은?",["붉은색 별","푸른색 별"],1,"별은 표면 온도가 높을수록 푸른색을 띠어요.","다녀온 별 두 개의 색과 표면 온도를 비교해 말해 보세요."],"별과_우주_스페이스엔진_탐사.html":["겉보기 등급이 같은 두 별은 실제 밝기도 같을까?",["같다","거리에 따라 다를 수 있다"],1,"눈에 보이는 밝기가 같아도 더 먼 별이 실제로는 더 밝아요.","성운과 성단의 다른 점을 탐사한 천체를 예로 들어 말해 보세요."],"역학과_에너지_스케이트파크.html":["마찰이 없는 트랙에서 스케이터가 가장 빠른 곳은?",["가장 높은 곳","가장 낮은 곳"],1,"위치 에너지가 운동 에너지로 가장 많이 바뀐 곳이 가장 낮은 곳이에요.","마찰을 켰을 때 역학적 에너지가 어떻게 되었는지 말해 보세요."],"역학과_에너지_로켓_우주프로그램.html":["로켓이 위로 올라가는 까닭은?",["뿜은 기체가 땅을 밀어서","기체를 아래로 밀어 낸 만큼 로켓이 위로 밀려서"],1,"로켓이 기체를 밀면 기체도 로켓을 밀어요. 그래서 공기가 없는 우주에서도 움직여요.","단을 분리하면 왜 더 잘 올라가는지 질량을 넣어 말해 보세요."],"세포에서_특이점까지_진화게임.html":["환경이 변할 때 생물의 무리는 어떻게 달라질까?",["필요한 형질을 스스로 만들어 낸다","유리한 변이를 가진 개체가 더 많이 살아남는다"],1,"이미 있던 변이 가운데 유리한 것이 살아남아 자손에게 전해져요.","가장 큰 변화라고 생각한 시대를 고르고 까닭을 말해 보세요."],"힘의_평형_폴리브릿지.html":["같은 재료로 만들 때 눌러도 모양이 덜 변하는 틀은?",["사각형 틀","삼각형 틀"],1,"삼각형은 변의 길이가 그대로면 모양이 바뀌지 않아요.","다리가 버틸 때 무게와 떠받치는 힘의 관계를 ‘평형’을 넣어 말해 보세요."],"태양계_솔라갤러그_액션퀴즈.html":["목성형 행성의 특징은?",["크고 밀도가 작다","작고 밀도가 크다"],0,"목성·토성·천왕성·해왕성은 크지만 밀도가 작고 고리가 있어요.","지구형 행성과 목성형 행성의 다른 점을 두 가지 말해 보세요."]}[F.split('/').pop().normalize('NFC')],e=$('#poe');if(Q&&e){let my=-1;e.hidden=false;$('#bPoe').hidden=false;const h=t=>t;
+ const dr=()=>{e.innerHTML='<h2>🤔 '+Q[0]+'</h2><div class="ab">'+Q[1].map((t,i)=>'<button type="button" data-i="'+i+'" class="'+(i===my?'on':'')+'" aria-pressed="'+(i===my)+'">'+'AB'[i]+'. '+t+'</button>').join('')+'</div><small>'+(my<0?'먼저 예상을 골라요. 답은 게임 속에서 찾아봐요.':'좋아요! 게임을 하며 확인하고, 끝나면 아래 📝 정리를 눌러요.')+'</small>'};dr();e.onclick=v=>{const b=v.target.closest('button');if(b){my=+b.dataset.i;dr()}};
+ const o=document.createElement('div');o.id='poeO';document.body.appendChild(o);$('#bPoe').onclick=()=>{o.className='on';o.innerHTML='<div role="dialog" aria-modal="true"><h2>🤔 '+Q[0]+'</h2><div class="ab">'+Q[1].map((t,i)=>'<div class="'+(i===Q[2]?'ok':'no')+'">'+'AB'[i]+'. '+t+(i===my?' <b>✋ 내 예상</b>':'')+'</div>').join('')+'</div><p class="ex">💡 '+Q[3]+'</p><p class="q2">🗣 '+Q[4]+'</p><div class="rw"><button type="button" class="g" data-r="1">🔓 답 확인</button><button type="button" data-x="1">게임으로 돌아가기</button></div></div>';o.querySelector('.g').focus()};
+ o.onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.r)o.classList.add('rv');else o.className=''};document.addEventListener('keydown',v=>{if(v.key==='Escape'&&o.classList.contains('on')){v.stopPropagation();o.className=''}},true)}}
 /* 안전: 같은 폴더(또는 바로 아래 한 단계 폴더)의 html 파일만 허용 */
 const okFile=/^(?:[^\/\\:?#.][^\/\\:?#]*\/)?[^\/\\:?#]+\.html?$/i.test(F);
 if(!okFile){$('#sTitle').textContent='실행할 실험을 찾지 못했어요';$('#goFs').style.display='none';$('#goNo').style.display='none';}
-else{ const FQ=(()=>{const p=new URLSearchParams(qs.get('fq')||'');return ['g','u','s','m','go','teams'].filter(k=>p.has(k)).map(k=>k+'='+encodeURIComponent(p.get(k).slice(0,60))).join('&'); /* DEEPLINK_1017: 차시(s)·중단원(m) 전달 */})(); $('#frame').src='./'+encodeURI(F)+(IMM?'?imm=1'+(FQ?'&'+FQ:''):''); }
+else{ const FQ=(()=>{const p=new URLSearchParams(qs.get('fq')||'');return ['g','u','s','m','go','teams','mode','l','b','spd'].filter(k=>p.has(k)).map(k=>k+'='+encodeURIComponent(p.get(k).slice(0,60))).join('&'); /* DEEPLINK_1017: 차시(s)·중단원(m) 전달 */})(); /*KMEM1225 : 게임은 [시작]을 누른 뒤에 불러와서, 시작 화면 뒤에서 먼저 진행되지 않게 함 */const go_=()=>{if(go_.d)return;go_.d=1;$('#frame').src='./'+encodeURI(F)+(IMM?'?imm=1'+(FQ?'&'+FQ:''):'');};if(IMM&&window.parent===window){$('#goFs').addEventListener('click',go_);$('#goNo').addEventListener('click',go_);}else go_(); }
 if(IMM){zoom=autoFit();}
 try{const z=parseFloat(localStorage.getItem(ZKEY));if(z>=.6&&z<=ZMAX)zoom=z;}catch(e){}
 if(IMM){$('#bHome').href='./시작하기_수업게임서랍.html';$('#bHome').textContent='🎮 게임 서랍';$('#goBack').href='./시작하기_수업게임서랍.html';$('#goBack').textContent='🎮 게임 서랍으로 돌아가기';document.querySelector('#start .tag').textContent='🖥 몰입 모드 · 게임 화면 확대';}
@@ -2542,5 +2553,7 @@ window.__v={getZoom:()=>zoom,setZoom:setZoom,showQR:showQR,targetUrl:targetUrl,F
  .header-utils,.header-actions,.nav-actions{width:100%;justify-content:flex-start}
 }
 </style>
+<style id="kjsByS">#kjsByL{position:fixed!important;right:6px!important;bottom:3px!important;left:auto!important;top:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:.95!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;transform:none!important;pointer-events:none!important;user-select:none;max-width:94vw!important;text-align:right!important;font:600 clamp(9px,.62vw,15px)/1.2 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;letter-spacing:0!important;color:#7a808a!important;text-shadow:0 0 3px rgba(255,255,255,.6)!important}#kjsByL.h{display:none!important}@media print{#kjsByL,#kjsByL.h{display:block!important;color:#777!important;text-shadow:none!important;opacity:1!important;font-size:8pt!important}}</style>
+<script id="kjsBy">/* 만든이 표시 */(function(){var D=document,R=D.documentElement,e=D.createElement('div');e.id='kjsByL';e.textContent='교사 이항주 · 공교육 비영리용';function put(){var f=D.fullscreenElement||D.webkitFullscreenElement,h=f&&f!==R&&!/^(IFRAME|CANVAS|VIDEO|IMG)$/.test(f.tagName)?f:R;if(e.parentNode!==h)h.appendChild(e)}put();['fullscreenchange','webkitfullscreenchange','DOMContentLoaded'].forEach(function(k){D.addEventListener(k,put)});try{new MutationObserver(put).observe(R,{childList:true})}catch(x){}addEventListener('message',function(m){var k=m.data&&m.data.kjsBy;if(k===1&&m.source&&m.source!==window)m.source.postMessage({kjsBy:2},'*');else if(k===2&&m.source===parent)e.classList.add('h')});if(parent!==window)parent.postMessage({kjsBy:1},'*')})();</script>
 </body>
 </html>
